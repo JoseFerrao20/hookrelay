@@ -120,10 +120,20 @@ Branch: e5/app-skeleton
 | Task | Status (todo/doing/done) | Last commit | Next action |
 |------|--------------------------|-------------|-------------|
 | Progress section | done | see git log | - |
-| Deps + prometheus endpoint + counters/timers | doing | - | implement HookrelayMetrics |
-| MetricsSampler gauges | todo | - | - |
-| RequestIdFilter + worker MDC + log lines | todo | - | - |
-| Tracing config + observations + no-leak test | todo | - | - |
+| Deps + prometheus endpoint + counters/timers | done | see git log | - |
+| MetricsSampler gauges | done | see git log | - |
+| RequestIdFilter + worker MDC + log lines | done | see git log | - |
+| Tracing config + observations + no-leak test | done | see git log | - |
 
 ### Decisions
 - Metrics are recorded through one `HookrelayMetrics` component (package `observability`) that pre-registers every series with a fixed tag set, so all names appear on `/actuator/prometheus` from startup.
+- `hookrelay.deliveries.created` is exposed by the Prometheus client library as `hookrelay_deliveries_total`: the library strips the reserved `_created` suffix from counter names. Deviation from E5 §3 (no dashboard panel or alert uses it); noted for the coordinator.
+- `completed`, `latency` and the dead-reason counter are recorded after the record update commits and only when `recordResult` updated one row. Attempt counters and the attempt log line are recorded regardless.
+- Dead reasons: `endpoint_deleted`/`endpoint_disabled` (claim-time skip), `blocked` (SSRF), `gone` (410), else `exhausted`.
+- All series are pre-registered at startup (fixed tag sets) so they appear on `/actuator/prometheus` with value 0.
+- The scheduled-tick `ObservationPredicate` also drops the `tasks.scheduled.execution` timer metric.
+- Tests: `@SpringBootTest` disables metric export and tracing by default, so the endpoint test sets `management.prometheus.metrics.export.enabled=true`.
+- A `Tracer` bean from the OTel bridge exists even with tracing disabled; the "no tracing" test asserts there is no `SpanExporter` bean instead.
+
+### Problems
+- None. `./gradlew build` green; live run against compose postgres/rabbitmq showed all series on `/actuator/prometheus` (401 without key, 200 with), ECS JSON logs, and `X-Request-Id` echoed.
