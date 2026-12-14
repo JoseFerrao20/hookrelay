@@ -98,3 +98,20 @@ Branch: e5/ci-docs
 
 ### Problems
 - none
+
+## E6
+
+Branch: e6/ci-docs
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| ADR 0007 | done | see git log | - |
+| README Admin & replay, keys, roadmap | done | see git log | - |
+| Runbook updates | done | see git log | - |
+
+### Decisions
+- Runbooks use `$ADMIN_KEY` for the admin key; the README uses `$HOOKRELAY_ADMIN_API_KEY`.
+- Dev admin key value in README examples is the dev-only value (key part of the contract default).
+
+### Problems
+- none
