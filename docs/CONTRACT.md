@@ -15,7 +15,7 @@ decision in your `docs/progress/<agent-name>.md`.
 | E4 — Signing & security | [`docs/contracts/E4.md`](contracts/E4.md) | merged |
 | E5 — Observability | [`docs/contracts/E5.md`](contracts/E5.md) | merged |
 | E6 — Admin & replay | [`docs/contracts/E6.md`](contracts/E6.md) | merged |
-| E7 — Hardening & release | [`docs/contracts/E7.md`](contracts/E7.md) | merged (v0.1.0 tag pending) |
+| E7 — Hardening & release | [`docs/contracts/E7.md`](contracts/E7.md) | merged, released as v0.1.0 |
 
 E0 scope note: no business logic, REST endpoints (other than Actuator) or data
 schema. That is E1.

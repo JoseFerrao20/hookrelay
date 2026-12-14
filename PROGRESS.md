@@ -101,7 +101,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2c. Release workflow, Trivy, CHANGELOG, ADR-008, ops guide, README | ci-docs | e7/ci-docs | done | 8265b81 | Check documented limit/retention property names against src in integration |
 | 3. Integration (feature/e7) | coordinator | feature/e7 | done | 96f69bc | - |
 | 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | done | f6182fd | Merged on green CI (build, smoke, observability-config, image-scan) |
-| 5. Tag v0.1.0 (triggers release.yml) | owner | main | todo | f6182fd | Owner pushes tag v0.1.0 on f6182fd: this session's git push of tags is refused (HTTP 403) |
+| 5. Tag v0.1.0 + release | owner + coordinator | main | done | 58cce07 | Released: https://github.com/JoseFerrao20/hookrelay/releases/tag/v0.1.0 (owner published via GitHub UI; release.yml green, ghcr.io/joseferrao20/hookrelay:0.1.0 + latest, digest sha256:58dacc2d…) |
 
 ## Resume protocol
 
