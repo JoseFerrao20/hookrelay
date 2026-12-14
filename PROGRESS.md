@@ -71,7 +71,7 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 0. Merge E4 (PR #16) | coordinator | main | done | a257abd | - |
 | 1. E5 contract (docs/contracts/E5.md) | coordinator | main | done | 3456a16 | - |
 | 2a. Metrics, sampler, structured logs, request id, tracing | app-skeleton | e5/app-skeleton | doing | - | Running (see docs/progress/app-skeleton.md) |
-| 2b. Observability compose profile, Prometheus/Grafana/Jaeger, smoke | local-infra | e5/local-infra | doing | - | Running (see docs/progress/local-infra.md) |
+| 2b. Observability compose profile, Prometheus/Grafana/Jaeger, smoke | local-infra | e5/local-infra | done | 493a0a6 | Run smoke + up-obs + obs-check against real app in integration |
 | 2c. Alert rules, runbooks, ADR-006, README, CI promtool | ci-docs | e5/ci-docs | done | c0ceb37 | Validate promtool config against real prometheus.yml in integration |
 | 3. Integration (feature/e5) | coordinator | feature/e5 | todo | - | Merge 2a-2c, verify build, smoke, dashboards, traces |
 | 4. PR "E5 — Observability" | coordinator | feature/e5 | todo | - | Open PR to main, watch CI |
