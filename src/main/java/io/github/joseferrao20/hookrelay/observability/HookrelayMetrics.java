@@ -54,6 +54,7 @@ public class HookrelayMetrics {
   private final Counter deliveriesCreated;
   private final Counter pollerPublished;
   private final Counter pollerFailures;
+  private final Counter payloadTooLarge;
 
   public HookrelayMetrics(MeterRegistry registry) {
     this.registry = registry;
@@ -92,6 +93,36 @@ public class HookrelayMetrics {
     this.deliveriesCreated = Counter.builder("hookrelay.fanout.deliveries").register(registry);
     this.pollerPublished = Counter.builder("hookrelay.poller.published").register(registry);
     this.pollerFailures = Counter.builder("hookrelay.poller.failures").register(registry);
+    this.payloadTooLarge = Counter.builder("hookrelay.api.payload_too_large").register(registry);
+    for (String type : RETENTION_TYPES) {
+      retentionCounter(type);
+    }
+  }
+
+  public static final List<String> RETENTION_TYPES =
+      List.of("events", "deliveries", "attempts", "endpoints", "audit");
+
+  public void payloadTooLarge() {
+    payloadTooLarge.increment();
+  }
+
+  /** The key name comes from configuration, so the tag has a small fixed set of values. */
+  public void apiRateLimited(String keyName) {
+    Counter.builder("hookrelay.api.rate_limited")
+        .tag("key", keyName)
+        .register(registry)
+        .increment();
+  }
+
+  /** {@code type} is one of {@link #RETENTION_TYPES}. */
+  public void retentionDeleted(String type, long count) {
+    if (count > 0) {
+      retentionCounter(type).increment(count);
+    }
+  }
+
+  private Counter retentionCounter(String type) {
+    return Counter.builder("hookrelay.retention.deleted").tag("type", type).register(registry);
   }
 
   /** {@code result} is one of created, replayed, conflict. */
