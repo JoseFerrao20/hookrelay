@@ -79,3 +79,22 @@ Branch: e4/ci-docs
 
 ### Problems
 - none
+
+## E5
+
+Branch: e5/ci-docs
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| alerts.yml (6 alerts, promtool OK) | done | see git log | - |
+| Six runbooks | done | see git log | - |
+| CI job observability-config | done | see git log | - |
+| ADR 0006, README section, roadmap | done | see git log | - |
+
+### Decisions
+- `check config` mounts `observability/prometheus` at `/etc/prometheus` (read-only) so `rule_files: /etc/prometheus/alerts.yml` resolves; no `--syntax-only`. Tested against a stand-in prometheus.yml; the real one comes from local-infra.
+- Dashboard step fails if no `*.json` exists.
+- Runbooks note E6 replay as not yet available.
+
+### Problems
+- none

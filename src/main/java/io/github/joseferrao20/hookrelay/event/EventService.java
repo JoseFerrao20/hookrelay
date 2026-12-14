@@ -8,6 +8,7 @@ import io.github.joseferrao20.hookrelay.delivery.Delivery;
 import io.github.joseferrao20.hookrelay.delivery.DeliveryRepository;
 import io.github.joseferrao20.hookrelay.endpoint.Endpoint;
 import io.github.joseferrao20.hookrelay.endpoint.EndpointRepository;
+import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -28,18 +29,21 @@ public class EventService {
   private final DeliveryRepository deliveries;
   private final Clock clock;
   private final TransactionTemplate tx;
+  private final HookrelayMetrics metrics;
 
   public EventService(
       EventRepository events,
       EndpointRepository endpoints,
       DeliveryRepository deliveries,
       Clock clock,
-      PlatformTransactionManager transactionManager) {
+      PlatformTransactionManager transactionManager,
+      HookrelayMetrics metrics) {
     this.events = events;
     this.endpoints = endpoints;
     this.deliveries = deliveries;
     this.clock = clock;
     this.tx = new TransactionTemplate(transactionManager);
+    this.metrics = metrics;
   }
 
   /**
@@ -52,11 +56,15 @@ public class EventService {
     if (idempotencyKey != null) {
       EventCreationResult replay = tx.execute(s -> replay(idempotencyKey, request));
       if (replay != null) {
+        metrics.eventIngested("replayed");
         return replay;
       }
     }
     try {
-      return tx.execute(s -> insertAndFanOut(idempotencyKey, request));
+      EventCreationResult created = tx.execute(s -> insertAndFanOut(idempotencyKey, request));
+      metrics.eventIngested("created");
+      metrics.deliveriesCreated(created.event().deliveries().size());
+      return created;
     } catch (DataIntegrityViolationException e) {
       if (idempotencyKey == null) {
         throw e;
@@ -65,6 +73,7 @@ public class EventService {
       if (replay == null) {
         throw e;
       }
+      metrics.eventIngested("replayed");
       return replay;
     }
   }
@@ -91,6 +100,7 @@ public class EventService {
             existing -> {
               if (!existing.getEventType().equals(request.eventType())
                   || !existing.getPayload().equals(request.payload())) {
+                metrics.eventIngested("conflict");
                 throw new ConflictException(
                     "Idempotency-Key was already used with a different event type or payload.");
               }

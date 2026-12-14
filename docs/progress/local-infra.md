@@ -95,3 +95,25 @@ Branch: e4/local-infra
 
 ### Problems
 - App E4 code not on this branch; the full flow passed against a throwaway mock API (outside the repo) that signs in Python, so openssl was checked against an independent HMAC implementation.
+
+## E5
+
+Branch: e5/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| compose `observability` profile (prometheus v3.17.0, grafana 13.3.3, jaeger 2.23.0) + app env vars + `.env.example` | done (config ok; stack brought up, healthy) | see git log | - |
+| `prometheus.yml`, Grafana provisioning, 11-panel dashboard | done (promtool ok; Grafana API shows datasource uid `prometheus` and the dashboard) | see git log | - |
+| Makefile `up-obs`/`down-obs` (`clean` also drops the profile) | done | see git log | - |
+| smoke-test.sh steps 15-16 (prometheus 401/200 + series, X-Request-Id echo); cleanup is now step 17 | done (validated vs mock) | see git log | coordinator runs against real app |
+| `scripts/obs-check.sh` | done (Grafana/rules checks verified; target and Jaeger-service checks need the app) | see git log | coordinator runs after `make up-obs && make smoke` |
+
+### Decisions
+- Jaeger 2.23.0 no longer serves `/api/services` (404); `obs-check.sh` uses `/api/v3/services` (`.services`).
+- Jaeger OTLP HTTP 4318 is `expose`d only (verified reachable on the compose network); no healthcheck on jaeger (image has no shell tools).
+- Dashboard JSON is generated with `schemaVersion` 39; Grafana provisions it from `/var/lib/grafana/dashboards`.
+- `prometheus.yml` carries the dev API key inline with a `# DEV ONLY` comment.
+
+### Problems
+- `alerts.yml` is owned by ci-docs; until merged, the prometheus bind mount points to a missing file. Verified with a placeholder alerts file outside the repo via a temporary override.
+- App metrics not on this branch: dashboards and series checks not exercised against real series.

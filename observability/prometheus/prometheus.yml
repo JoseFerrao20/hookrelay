@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: hookrelay
+    metrics_path: /actuator/prometheus
+    # DEV ONLY: this is the compose default API key (see .env.example). Never
+    # commit a real key here; for any real deployment use credentials_file.
+    authorization:
+      credentials: dev-only-api-key-change-me-0123456789
+    static_configs:
+      - targets: ["app:8080"]

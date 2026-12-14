@@ -352,6 +352,67 @@ development, list exact hostnames in `HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS`
 (compose sets `webhook-sink`), or set `HOOKRELAY_SECURITY_SSRF_ALLOW_PRIVATE_NETWORKS=true`
 on a machine nobody else can reach. Never do either in production.
 
+## Observability
+
+### Metrics
+
+hookrelay exposes Prometheus metrics at `/actuator/prometheus`. The endpoint
+requires the API key. Every series carries `application="hookrelay"`. The full
+catalogue is in [ADR 0006](docs/adr/0006-observability.md) and
+[`docs/contracts/E5.md`](docs/contracts/E5.md).
+
+```bash
+curl -H "Authorization: Bearer $HOOKRELAY_API_KEY" http://localhost:8080/actuator/prometheus
+```
+
+Prometheus uses the same bearer credentials in its scrape config.
+
+### Logs
+
+In containers, logs are ECS JSON (`LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`, the
+compose default). Outside containers they stay human-readable. Send
+`X-Request-Id` (1 to 64 characters of `A-Za-z0-9._-`) to choose the request id;
+otherwise a UUID is generated. It is echoed in the response header and logged as
+`requestId`. While the worker handles a message, logs also carry `deliveryId`,
+`eventId`, `endpointId` and `attempt`.
+
+### Tracing
+
+Tracing is off by default. Enable it with `HOOKRELAY_TRACING_ENABLED=true`, and
+set `MANAGEMENT_OTLP_TRACING_ENDPOINT` to an OTLP HTTP endpoint (for example
+`http://jaeger:4318/v1/traces`). Sampling is set by
+`HOOKRELAY_TRACING_SAMPLING_PROBABILITY` (default `1.0`). Traces follow a
+delivery from poller publish to worker consume to the webhook send. Trace
+headers are never sent to receivers.
+
+### Local stack
+
+```bash
+make up-obs
+```
+
+| Service | URL |
+|---------|-----|
+| Grafana (dashboard `hookrelay — Overview`) | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| Jaeger | http://localhost:16686 |
+
+Grafana allows anonymous viewing, and the admin login is `admin`/`admin`. These
+are development defaults only. Stop everything with `make down-obs`.
+
+### Alerts and runbooks
+
+Alert rules are in
+[`observability/prometheus/alerts.yml`](observability/prometheus/alerts.yml),
+validated in CI with `promtool`. Each alert links to a runbook:
+
+- [HookrelayDown](docs/runbooks/HookrelayDown.md)
+- [HookrelayDeliveryLag](docs/runbooks/HookrelayDeliveryLag.md)
+- [HookrelayDeadDeliveries](docs/runbooks/HookrelayDeadDeliveries.md)
+- [HookrelayDlqNotEmpty](docs/runbooks/HookrelayDlqNotEmpty.md)
+- [HookrelayHighFailureRate](docs/runbooks/HookrelayHighFailureRate.md)
+- [HookrelayPollerFailing](docs/runbooks/HookrelayPollerFailing.md)
+
 ## Development
 
 | Purpose | Command |
@@ -372,7 +433,7 @@ pull request and push to `main`. Commits follow
 | E1 | Endpoints and data model |
 | E2 | Delivery pipeline |
 | E3 | Retries, backoff and DLQ |
-| E4 (current) | Signing and security |
-| E5 | Observability |
+| E4 | Signing and security |
+| E5 (current) | Observability |
 | E6 | Admin and replay |
 | E7 | Hardening and release |
