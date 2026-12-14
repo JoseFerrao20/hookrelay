@@ -140,4 +140,25 @@ class RetryPolicyTest {
     assertThat(d.status()).isEqualTo(DeliveryStatus.DEAD);
     assertThat(d.lastError()).hasSizeLessThanOrEqualTo(2000).endsWith("(gave up after 3 attempts)");
   }
+
+  @Test
+  void attemptOffsetGivesAFreshBudgetAndBackoff() {
+    RetryPolicy p = new RetryPolicy(props(3, 0), () -> 0.5);
+    // Retried after 10 attempts: attempts 11 and 12 retry, 13 is the last of the new budget.
+    RetryDecision first = p.decide(11, 10, fail(500, null), NOW);
+    assertThat(first.status()).isEqualTo(DeliveryStatus.FAILED);
+    assertThat(first.nextAttemptAt()).isEqualTo(NOW.plusSeconds(30)); // exponent starts at 0
+    RetryDecision second = p.decide(12, 10, fail(500, null), NOW);
+    assertThat(second.nextAttemptAt()).isEqualTo(NOW.plusSeconds(60));
+    RetryDecision last = p.decide(13, 10, fail(500, null), NOW);
+    assertThat(last.status()).isEqualTo(DeliveryStatus.DEAD);
+    assertThat(last.lastError()).endsWith("(gave up after 3 attempts)");
+  }
+
+  @Test
+  void zeroOffsetBehavesAsBefore() {
+    RetryPolicy p = new RetryPolicy(props(3, 0), () -> 0.5);
+    assertThat(p.decide(3, fail(500, null), NOW).status()).isEqualTo(DeliveryStatus.DEAD);
+    assertThat(p.decide(2, 0, fail(500, null), NOW).status()).isEqualTo(DeliveryStatus.FAILED);
+  }
 }

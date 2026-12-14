@@ -59,7 +59,8 @@ services:
       HOOKRELAY_RETRY_MAX_DELAY: ${HOOKRELAY_RETRY_MAX_DELAY:-6h}
       HOOKRELAY_RETRY_JITTER: ${HOOKRELAY_RETRY_JITTER:-0.2}
       # DEV ONLY defaults below: never use them in production (see .env.example).
-      HOOKRELAY_SECURITY_API_KEYS: ${HOOKRELAY_SECURITY_API_KEYS:-dev-only-api-key-change-me-0123456789}
+      HOOKRELAY_SECURITY_API_KEYS: ${HOOKRELAY_SECURITY_API_KEYS:-dev:dev-only-api-key-change-me-0123456789}
+      HOOKRELAY_SECURITY_ADMIN_API_KEYS: ${HOOKRELAY_SECURITY_ADMIN_API_KEYS:-admin:dev-only-admin-key-change-me-0123456789}
       HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY: ${HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY:-UdKWZ1MTu1xNwgT2kj0IUXRMinovUAlOyKXwtMmuoGM=}
       HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS: ${HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS:-webhook-sink}
       # Observability (E5). Tracing is off unless enabled (make up-obs enables it).

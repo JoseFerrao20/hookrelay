@@ -3,6 +3,7 @@
 # Usage: scripts/smoke-test.sh [BASE_URL] [SINK_URL]
 #   defaults: http://localhost:8080 http://localhost:8090 (see docs/contracts/E2.md §9)
 # Env: HOOKRELAY_API_KEY (default: the dev-only key from docker-compose.yml / .env.example)
+#      HOOKRELAY_ADMIN_API_KEY (default: the dev-only admin key part, without the `admin:` name)
 set -euo pipefail
 
 BASE_URL="${1:-http://localhost:8080}"
@@ -12,6 +13,7 @@ SINK_URL="${SINK_URL%/}"
 API="$BASE_URL/api/v1"
 # DEV ONLY default, same as the compose default. Override for any real deployment.
 API_KEY="${HOOKRELAY_API_KEY:-dev-only-api-key-change-me-0123456789}"
+ADMIN_API_KEY="${HOOKRELAY_ADMIN_API_KEY:-dev-only-admin-key-change-me-0123456789}"
 
 for tool in curl jq openssl; do
   if ! command -v "$tool" >/dev/null 2>&1; then
@@ -319,8 +321,80 @@ expect_status 200
 ECHOED="$(tr -d '\r' <"$HEADERS_FILE" | awk -F': *' 'tolower($1) == "x-request-id" { print $2; exit }')"
 [ "$ECHOED" = "$RID" ] || fail "expected X-Request-Id '$RID' in the response but got '$ECHOED'"
 
-step "17. delete all endpoints, then GET must be 404"
-for id in $FLAKY_ENDPOINT_ID $GONE_ENDPOINT_ID; do
+step "17. retry a DEAD delivery: same id, SUCCEEDED with 2 attempts (max 30s)"
+SW_KEY="smoke-$(date +%s)-$RANDOM"
+request POST "$SINK_URL/control/$SW_KEY" -H 'Content-Type: application/json' -d '{"status":410}'
+expect_status 200
+request POST "$API/endpoints" -H 'Content-Type: application/json' \
+  -d "{\"url\":\"http://webhook-sink:8080/switch/$SW_KEY\",\"description\":\"smoke retry\",\"eventTypes\":[\"smoke.retry\"]}"
+expect_status 201
+RETRY_ENDPOINT_ID="$(jq -r '.id // empty' "$BODY_FILE")"
+[ -n "$RETRY_ENDPOINT_ID" ] || fail "retry endpoint response has no id"
+EXTRA_ENDPOINT_IDS="$EXTRA_ENDPOINT_IDS $RETRY_ENDPOINT_ID"
+request POST "$API/events" -H 'Content-Type: application/json' \
+  -d '{"eventType":"smoke.retry","payload":{"smoke":"retry"}}'
+expect_status 202
+RETRY_EVENT_ID="$(jq -r '.id // empty' "$BODY_FILE")"
+[ -n "$RETRY_EVENT_ID" ] || fail "retry event has no id"
+RETRY_DELIVERY_ID="$(jq -r --arg ep "$RETRY_ENDPOINT_ID" '[.deliveries[] | select(.endpointId == $ep)][0].id // empty' "$BODY_FILE")"
+[ -n "$RETRY_DELIVERY_ID" ] || fail "no delivery for the retry endpoint"
+deadline=$((SECONDS + 30))
+while :; do
+  request GET "$API/deliveries/$RETRY_DELIVERY_ID"
+  expect_status 200
+  DSTATUS="$(jq -r '.status // empty' "$BODY_FILE")"
+  [ "$DSTATUS" != "DEAD" ] || break
+  [ "$SECONDS" -lt "$deadline" ] || fail "delivery $RETRY_DELIVERY_ID still '$DSTATUS' after 30s, expected DEAD"
+  sleep 1
+done
+request POST "$SINK_URL/control/$SW_KEY" -H 'Content-Type: application/json' -d '{"status":200}'
+expect_status 200
+request POST "$API/deliveries/$RETRY_DELIVERY_ID/retry"
+expect_status 202
+wait_succeeded "$RETRY_DELIVERY_ID" 30
+jq -e --arg id "$RETRY_DELIVERY_ID" '.id == $id and .attemptCount == 2' "$BODY_FILE" >/dev/null \
+  || fail "expected the same delivery id with attemptCount 2"
+request GET "$API/deliveries/$RETRY_DELIVERY_ID/attempts"
+expect_status 200
+jq -e 'length == 2 and .[-1].outcome == "SUCCEEDED"' "$BODY_FILE" >/dev/null \
+  || fail "expected 2 attempts, the last SUCCEEDED"
+
+step "18. replay the event: new delivery with replayOf, Hookrelay-Replay-Of reaches the sink"
+request POST "$API/events/$RETRY_EVENT_ID/replay"
+expect_status 202
+jq -e --arg ep "$RETRY_ENDPOINT_ID" --arg orig "$RETRY_DELIVERY_ID" \
+  '[.deliveries[] | select(.endpointId == $ep)] | length == 1 and .[0].replayOf == $orig and .[0].id != $orig' \
+  "$BODY_FILE" >/dev/null || fail "expected one new delivery with replayOf = $RETRY_DELIVERY_ID"
+REPLAY_DELIVERY_ID="$(jq -r --arg ep "$RETRY_ENDPOINT_ID" '[.deliveries[] | select(.endpointId == $ep)][0].id' "$BODY_FILE")"
+wait_succeeded "$REPLAY_DELIVERY_ID" 30
+REPLAY_REC="$(sink_record "$REPLAY_DELIVERY_ID")"
+[ -n "$REPLAY_REC" ] || fail "sink has no request for replay delivery $REPLAY_DELIVERY_ID"
+[ "$(rec_header "$REPLAY_REC" hookrelay-replay-of)" = "$RETRY_DELIVERY_ID" ] \
+  || fail "Hookrelay-Replay-Of is '$(rec_header "$REPLAY_REC" hookrelay-replay-of)', expected $RETRY_DELIVERY_ID"
+[ "$(rec_header "$REPLAY_REC" hookrelay-event-id)" = "$RETRY_EVENT_ID" ] \
+  || fail "Hookrelay-Event-Id is '$(rec_header "$REPLAY_REC" hookrelay-event-id)', expected $RETRY_EVENT_ID"
+
+step "19. admin: audit is 403 with the normal key, 200 with the admin key; DLQ depth"
+request GET "$API/admin/audit"
+expect_status 403
+ADMIN_AUTH="Authorization: Bearer $ADMIN_API_KEY"
+: >"$BODY_FILE"
+HTTP_STATUS="$(curl -sS -o "$BODY_FILE" -w '%{http_code}' -H "$ADMIN_AUTH" "$API/admin/audit?size=100")" \
+  || fail "request failed: GET $API/admin/audit"
+expect_status 200
+for action in delivery.retry event.replay; do
+  jq -e --arg a "$action" \
+    '[.content[] | select(.action == $a and .actor == "dev")] | length >= 1' \
+    "$BODY_FILE" >/dev/null || fail "audit log has no '$action' entry with actor 'dev'"
+done
+: >"$BODY_FILE"
+HTTP_STATUS="$(curl -sS -o "$BODY_FILE" -w '%{http_code}' -H "$ADMIN_AUTH" "$API/admin/dlq")" \
+  || fail "request failed: GET $API/admin/dlq"
+expect_status 200
+jq -e '.depth | type == "number"' "$BODY_FILE" >/dev/null || fail "/admin/dlq has no numeric depth"
+
+step "20. delete all endpoints, then GET must be 404"
+for id in $FLAKY_ENDPOINT_ID $GONE_ENDPOINT_ID $RETRY_ENDPOINT_ID; do
   request DELETE "$API/endpoints/$id"
   expect_status 204
 done

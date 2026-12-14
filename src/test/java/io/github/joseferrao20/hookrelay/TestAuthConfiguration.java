@@ -18,6 +18,11 @@ public class TestAuthConfiguration {
 
   public static final String BEARER = "Bearer " + API_KEY;
 
+  /** Same as {@code hookrelay.security.admin-api-keys} (named {@code admin}). */
+  public static final String ADMIN_API_KEY = "test-admin-key-0123456789-0123456789-abcd";
+
+  public static final String ADMIN_BEARER = "Bearer " + ADMIN_API_KEY;
+
   @Bean
   MockMvcBuilderCustomizer apiKeyCustomizer() {
     return builder ->

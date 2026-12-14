@@ -193,7 +193,8 @@ in total). `make up-all` and the CI smoke job use fast retries
 `DEAD` deliveries live only in PostgreSQL. The RabbitMQ DLQ
 `hookrelay.deliveries.dlq` (via exchange `hookrelay.deliveries.dlx`) receives
 messages the worker could not process: an exception while handling, or a message
-that cannot be converted. Nothing consumes it yet (redrive comes in E6), and the
+that cannot be converted. Nothing consumes it; an admin can peek, redrive or purge it (see
+[Admin & replay](#admin--replay)), and the
 poller still recovers the delivery row after its lease expires. On startup the
 app deletes the old E2 queue `hookrelay.deliveries.dispatch`.
 
@@ -217,6 +218,7 @@ headers:
 | `Hookrelay-Attempt` | Attempt number, starting at 1 |
 | `Hookrelay-Timestamp` | Send time, Unix epoch seconds |
 | `Hookrelay-Signature` | `v1=<signature>` (two entries during a rotation grace period) |
+| `Hookrelay-Replay-Of` | Original delivery UUID; sent only on replayed deliveries, not signed |
 
 Dedupe advice: a delivery can occasionally be sent more than once (for example,
 when an attempt outlives its lease). Store `Hookrelay-Delivery-Id` and ignore
@@ -238,6 +240,140 @@ Properties live under `hookrelay.dispatch`; each can be set by environment varia
 | `consumers` | `HOOKRELAY_DISPATCH_CONSUMERS` | `4` |
 
 With `enabled=false` neither the poller nor the listener runs; the API works as before.
+
+## Admin & replay
+
+Two roles exist. Routes marked **API** accept any key (`$HOOKRELAY_API_KEY`).
+Routes marked **Admin** need a key from `HOOKRELAY_SECURITY_ADMIN_API_KEYS`
+(`$HOOKRELAY_ADMIN_API_KEY`); without one they answer `403` (`Admin API key
+required`), and with no admin keys configured they answer `403` for everyone.
+Every state-changing call is recorded in the audit log. Design notes:
+[ADR 0007](docs/adr/0007-admin-and-replay.md).
+
+```bash
+export HOOKRELAY_API_KEY=dev-only-api-key-change-me-0123456789          # dev only
+export HOOKRELAY_ADMIN_API_KEY=dev-only-admin-key-change-me-0123456789  # dev only
+```
+
+| Method and path | Role | Purpose |
+|-----------------|------|---------|
+| `POST /api/v1/deliveries/{id}/retry` | API | Retry one `DEAD` or `FAILED` delivery |
+| `POST /api/v1/admin/deliveries/retry` | Admin | Bulk retry by filter |
+| `POST /api/v1/events/{id}/replay` | API | Replay an event as new deliveries |
+| `POST /api/v1/admin/endpoints/{id}/recover` | Admin | Replay a time range to one endpoint |
+| `GET /api/v1/admin/dlq` | Admin | Peek at the DLQ |
+| `POST /api/v1/admin/dlq/redrive` | Admin | Move DLQ messages back to the work queue |
+| `POST /api/v1/admin/dlq/purge` | Admin | Delete all DLQ messages |
+| `GET /api/v1/admin/audit` | Admin | Query the audit log |
+
+### Retry vs replay
+
+A **retry** re-queues an existing delivery that is `DEAD` or `FAILED`. It keeps the
+same delivery id, goes to `PENDING` and gets a fresh retry budget; attempt
+numbers continue (attempt 11, 12, ...). A delivery that is `PENDING` or
+`SUCCEEDED` answers `409`, as does one whose endpoint is deleted or disabled.
+A **replay** sends an event again as a **new delivery** with a new id, even if the
+event already succeeded; attempts start at 1.
+
+```bash
+# Single retry (same delivery id)
+curl -s -X POST http://localhost:8080/api/v1/deliveries/<DELIVERY_ID>/retry \
+  -H "Authorization: Bearer $HOOKRELAY_API_KEY"
+```
+
+### Bulk retry
+
+Always run a dry run first: it only counts. `matched` is every matching row;
+`requeued` is limited by `limit` (1 to 10000, default 1000) and skips deleted or
+disabled endpoints. Newest deliveries go first. Filters: `endpointId`,
+`eventType`, `createdFrom` and `createdTo` (instants, `[from, to)`).
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/admin/deliveries/retry \
+  -H "Authorization: Bearer $HOOKRELAY_ADMIN_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"DEAD","endpointId":"<ENDPOINT_ID>","createdFrom":"2026-12-14T08:00:00Z","dryRun":true}'
+# {"matched":42,"requeued":0,"dryRun":true}  -- check the count, then repeat with "dryRun":false
+```
+
+### Event replay
+
+Targets are the event's current subscribers (enabled, not deleted). Pass
+`endpointIds` to narrow them; the body is optional. Endpoints that cannot be used
+appear in `skipped` with a reason: `not_found`, `deleted`, `disabled` or
+`not_subscribed`.
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/events/<EVENT_ID>/replay \
+  -H "Authorization: Bearer $HOOKRELAY_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"endpointIds":["<ENDPOINT_ID>"]}'
+```
+
+### Endpoint recovery
+
+After an outage, or to backfill a new endpoint, replay every event in a window
+(`events.created_at`, `[from, to)`) to one endpoint. With `onlyFailed` true (the
+default), only events whose latest delivery to it is `DEAD`, or that have no
+delivery, are sent. The endpoint must exist and be enabled (`404` or `409`
+otherwise). Dry run first. Large recoveries are not rate limited before E7, so
+keep `limit` modest.
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/admin/endpoints/<ENDPOINT_ID>/recover \
+  -H "Authorization: Bearer $HOOKRELAY_ADMIN_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"from":"2026-12-14T08:00:00Z","to":"2026-12-14T10:00:00Z","onlyFailed":true,"limit":1000,"dryRun":true}'
+# {"matched":120,"created":0,"dryRun":true}
+```
+
+### Dead-letter queue
+
+```bash
+# Peek (does not consume; order may change). limit is 1 to 100.
+curl -s 'http://localhost:8080/api/v1/admin/dlq?limit=20' \
+  -H "Authorization: Bearer $HOOKRELAY_ADMIN_API_KEY"
+
+# Redrive: republish messages to the work queue (stale ones are dropped by the version claim)
+curl -s -X POST http://localhost:8080/api/v1/admin/dlq/redrive \
+  -H "Authorization: Bearer $HOOKRELAY_ADMIN_API_KEY" \
+  -H 'Content-Type: application/json' -d '{"limit":100}'
+
+# Purge: delete everything; the confirm string is required, otherwise 400
+curl -s -X POST http://localhost:8080/api/v1/admin/dlq/purge \
+  -H "Authorization: Bearer $HOOKRELAY_ADMIN_API_KEY" \
+  -H 'Content-Type: application/json' -d '{"confirm":"PURGE"}'
+```
+
+Peek first and read `deadReason` and `bodyPreview`. Redrive when the cause is
+fixed; purge only obsolete messages.
+
+### Audit log
+
+Query newest first, filtered by `action`, `targetType`, `targetId` and `actor`,
+with `page` and `size`. Actions: `endpoint.create`, `endpoint.update`,
+`endpoint.delete`, `endpoint.secret_rotate`, `delivery.retry`,
+`delivery.bulk_retry`, `event.replay`, `endpoint.recover`, `dlq.redrive`,
+`dlq.purge`. The actor is the name of the key. Entries never contain keys,
+secrets, payloads or full URLs. Event ingestion and reads are not audited.
+
+```bash
+curl -s 'http://localhost:8080/api/v1/admin/audit?action=delivery.bulk_retry&actor=ops&size=20' \
+  -H "Authorization: Bearer $HOOKRELAY_ADMIN_API_KEY"
+```
+
+Admin operations are counted by `hookrelay_admin_operations_total{action}`.
+
+### Guidance for receivers
+
+A replayed delivery has a **new** `Hookrelay-Delivery-Id`, so a receiver that
+dedupes on it will process the event again. That is intended: someone asked for a
+re-send. It also carries `Hookrelay-Replay-Of` (the original delivery id) and the
+same `Hookrelay-Event-Id`. If processing twice is harmful, dedupe on the event
+id (or your own business key) and treat a delivery with `Hookrelay-Replay-Of` as
+a possible repeat. A retried delivery keeps its delivery id, so normal dedupe
+still ignores it once it succeeded. `Hookrelay-Replay-Of` is not part of the
+signature.
 
 ## Verifying webhooks
 
@@ -332,7 +468,8 @@ There are no production defaults for the keys. The local compose stack and
 
 | Property | Env var | Default |
 |----------|---------|---------|
-| `hookrelay.security.api-keys` | `HOOKRELAY_SECURITY_API_KEYS` (comma-separated, each at least 32 characters) | none (required) |
+| `hookrelay.security.api-keys` | `HOOKRELAY_SECURITY_API_KEYS` (comma-separated; each entry is `<key>` or `<name>:<key>`, key at least 32 characters) | none (required) |
+| `hookrelay.security.admin-api-keys` | `HOOKRELAY_SECURITY_ADMIN_API_KEYS` (same format; these keys also get the admin role) | empty (admin routes answer `403`) |
 | `hookrelay.security.secret-encryption-key` | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` (Base64 of 32 bytes) | none (required) |
 | `hookrelay.security.ssrf.allow-private-networks` | `HOOKRELAY_SECURITY_SSRF_ALLOW_PRIVATE_NETWORKS` | `false` |
 | `hookrelay.security.ssrf.allowed-hosts` | `HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS` (comma-separated) | empty |
@@ -340,6 +477,12 @@ There are no production defaults for the keys. The local compose stack and
 The app does not start without an API key or a valid encryption key. Generate
 real values with `openssl rand -base64 32` (use a long random string for API
 keys). Endpoint secrets are encrypted at rest with AES-256-GCM.
+
+Key names match `^[a-z0-9][a-z0-9-]{0,39}$`, for example `ops:<key>`. The name is
+the actor in the audit log; keys are never logged. A plain key (no name) is
+named `key-<first 8 hex of its sha256>`. Duplicate names, or the same key in both
+lists, stop the app at startup. Clients send only the key part in the bearer
+header.
 
 ### SSRF protection
 
@@ -434,6 +577,6 @@ pull request and push to `main`. Commits follow
 | E2 | Delivery pipeline |
 | E3 | Retries, backoff and DLQ |
 | E4 | Signing and security |
-| E5 (current) | Observability |
-| E6 | Admin and replay |
+| E5 | Observability |
+| E6 (current) | Admin and replay |
 | E7 | Hardening and release |

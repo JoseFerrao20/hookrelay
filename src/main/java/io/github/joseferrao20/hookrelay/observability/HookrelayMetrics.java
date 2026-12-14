@@ -36,6 +36,19 @@ public class HookrelayMetrics {
           REASON_ENDPOINT_DELETED,
           REASON_BLOCKED);
 
+  private static final List<String> ADMIN_ACTIONS =
+      List.of(
+          "endpoint.create",
+          "endpoint.update",
+          "endpoint.delete",
+          "endpoint.secret_rotate",
+          "delivery.retry",
+          "delivery.bulk_retry",
+          "event.replay",
+          "endpoint.recover",
+          "dlq.redrive",
+          "dlq.purge");
+
   private final MeterRegistry registry;
   private final Timer latency;
   private final Counter deliveriesCreated;
@@ -59,6 +72,9 @@ public class HookrelayMetrics {
     completedCounter("succeeded", REASON_DELIVERED);
     for (String reason : DEAD_REASONS) {
       completedCounter("dead", reason);
+    }
+    for (String action : ADMIN_ACTIONS) {
+      adminCounter(action);
     }
     this.latency =
         Timer.builder("hookrelay.delivery.latency")
@@ -96,6 +112,15 @@ public class HookrelayMetrics {
   /** Call only when the record update was applied. */
   public void completed(String status, String reason) {
     completedCounter(status, reason).increment();
+  }
+
+  /** {@code action} is one of the audited action names. */
+  public void adminOperation(String action) {
+    adminCounter(action).increment();
+  }
+
+  private Counter adminCounter(String action) {
+    return Counter.builder("hookrelay.admin.operations").tag("action", action).register(registry);
   }
 
   public void latency(Duration d) {
