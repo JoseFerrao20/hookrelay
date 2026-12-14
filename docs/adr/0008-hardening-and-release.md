@@ -93,3 +93,24 @@ Docker dependencies current, which is the normal fix path.
   retention or export first.
 - The jlink module list is part of the image's maintenance.
 - Pushing the `v0.1.0` tag is a deliberate human step after merge.
+
+## Addendum: first image scan (2026-12-14)
+
+The first `image-scan` run on the 0.1.0 image found CRITICAL CVEs in two libraries.
+
+- **Tomcat** (`tomcat-embed-core` 10.1.55, managed by Spring Boot 3.5.16): five CVEs with
+  fixes in later 10.1.x patches. They are **fixed** by overriding `tomcat.version` to
+  10.1.63 in `build.gradle.kts`. Remove the override once Spring Boot manages a fixed
+  Tomcat.
+- **Spring Framework** (`spring-webmvc` 6.2.19): CVE-2026-47884 (XsltView) and
+  CVE-2026-47890 (Server-Sent Events with views). These are fixed only in Spring
+  Framework 7 / Spring Boot 4; no fixed 6.2.x OSS release exists.
+  - hookrelay is a JSON-only API and uses neither XsltView nor SSE or view rendering,
+    so neither code path is reachable.
+  - The project owner **accepted the risk** on 2026-12-14. Both CVEs are listed in
+    `.trivyignore` with a reason and an expiry of **2027-03-31**. After that date the
+    scan fails again, which forces a revisit, ideally the Spring Boot 4 migration.
+
+Policy: an accepted CVE always needs a written reason, the owner's decision and an
+expiry date in `.trivyignore`.
+

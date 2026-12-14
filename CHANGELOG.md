@@ -61,3 +61,8 @@ First release.
   resolved addresses.
 - Health component details are visible to admin keys only.
 - CVE scan of the image in CI (Trivy, fixable CRITICAL findings fail the build).
+- Tomcat overridden to 10.1.63 to fix five CRITICAL CVEs in the version managed by
+  Spring Boot 3.5.16.
+- Known and accepted: CVE-2026-47884 and CVE-2026-47890 in `spring-webmvc` 6.2.19 (fixed only
+  in Spring Framework 7). The affected features (XsltView, Server-Sent Events with views) are
+  not used; see ADR-008. Accepted until 2027-03-31.

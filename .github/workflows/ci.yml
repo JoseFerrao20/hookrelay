@@ -80,6 +80,7 @@ jobs:
           output: trivy-report.txt
           severity: CRITICAL
           ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: '1'
       - name: Show scan report
         if: always()
