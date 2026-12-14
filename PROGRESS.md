@@ -90,7 +90,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 3. Integration (feature/e6) | coordinator | feature/e6 | done | 0814b1e | - |
 | 4. PR "E6 — Admin & replay" | coordinator | feature/e6 | done | dc43111 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/22 (CI green) |
 
-## E7 — Hardening & release
+## E7 — Hardening & release (PR https://github.com/JoseFerrao20/hookrelay/pull/23, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -100,7 +100,8 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2b. Slim jlink image, k6 load test, compose env | local-infra | e7/local-infra | done | 1bec2c7 | Fix k6 teardown draining; run E7 smoke + baseline in integration |
 | 2c. Release workflow, Trivy, CHANGELOG, ADR-008, ops guide, README | ci-docs | e7/ci-docs | done | 8265b81 | Check documented limit/retention property names against src in integration |
 | 3. Integration (feature/e7) | coordinator | feature/e7 | done | 96f69bc | - |
-| 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | doing | - | PR https://github.com/JoseFerrao20/hookrelay/pull/23 opened; on green CI: merge + tag v0.1.0 (owner asked) |
+| 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | done | f6182fd | Merged on green CI (build, smoke, observability-config, image-scan) |
+| 5. Tag v0.1.0 (triggers release.yml) | owner | main | todo | f6182fd | Owner pushes tag v0.1.0 on f6182fd: this session's git push of tags is refused (HTTP 403) |
 
 ## Resume protocol
 
