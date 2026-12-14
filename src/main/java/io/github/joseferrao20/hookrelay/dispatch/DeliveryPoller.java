@@ -1,6 +1,9 @@
 package io.github.joseferrao20.hookrelay.dispatch;
 
 import io.github.joseferrao20.hookrelay.delivery.DeliveryRepository;
+import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -29,18 +32,24 @@ public class DeliveryPoller {
   private final DispatchProperties props;
   private final Clock clock;
   private final TransactionTemplate tx;
+  private final HookrelayMetrics metrics;
+  private final ObservationRegistry observations;
 
   public DeliveryPoller(
       DeliveryRepository deliveries,
       RabbitTemplate rabbit,
       DispatchProperties props,
       Clock clock,
-      TransactionTemplate tx) {
+      TransactionTemplate tx,
+      HookrelayMetrics metrics,
+      ObservationRegistry observations) {
     this.deliveries = deliveries;
     this.rabbit = rabbit;
     this.props = props;
     this.clock = clock;
     this.tx = tx;
+    this.metrics = metrics;
+    this.observations = observations;
   }
 
   @Scheduled(fixedDelayString = "${hookrelay.dispatch.poll-interval:1s}")
@@ -48,6 +57,7 @@ public class DeliveryPoller {
     try {
       poll();
     } catch (RuntimeException e) {
+      metrics.pollerFailure();
       log.warn("Delivery poll failed, will retry on the next tick: {}", e.toString());
     }
   }
@@ -67,7 +77,10 @@ public class DeliveryPoller {
     if (leased == null || leased.isEmpty()) {
       return 0;
     }
-    try {
+    // The observation exists only when rows were leased, so idle ticks never create a trace.
+    Observation observation =
+        Observation.createNotStarted("hookrelay.poller.publish", observations).start();
+    try (Observation.Scope ignored = observation.openScope()) {
       rabbit.invoke(
           ops -> {
             for (Object[] row : leased) {
@@ -80,9 +93,13 @@ public class DeliveryPoller {
             return null;
           });
     } catch (RuntimeException e) {
+      observation.error(e);
       releaseLeases(leased);
       throw e;
+    } finally {
+      observation.stop();
     }
+    metrics.pollerPublished(leased.size());
     log.debug("Published {} due deliveries", leased.size());
     return leased.size();
   }
