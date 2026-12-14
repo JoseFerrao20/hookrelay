@@ -78,7 +78,7 @@ they write their status to `docs/progress/<agent-name>.md`.
 
 Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 springdoc 3, #13/#17 Gradle 9, #3 Temurin 25 conflict with the contract; #14 spotless and #2/#4/#5/#7 GitHub Actions look safe.
 
-## E6 — Admin & replay
+## E6 — Admin & replay (PR https://github.com/JoseFerrao20/hookrelay/pull/22, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -89,6 +89,18 @@ Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 spring
 | 2c. ADR-007, README admin section, runbook updates | ci-docs | e6/ci-docs | done | 77ad130 | Check README examples against real API in integration |
 | 3. Integration (feature/e6) | coordinator | feature/e6 | done | 0814b1e | - |
 | 4. PR "E6 — Admin & replay" | coordinator | feature/e6 | done | dc43111 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/22 (CI green) |
+
+## E7 — Hardening & release
+
+| Task | Owner | Branch | Status | Last commit | Next action |
+|------|-------|--------|--------|-------------|-------------|
+| 0. Merge E6 (PR #22) | coordinator | main | done | b1d2b7f | - |
+| 1. E7 contract (docs/contracts/E7.md) | coordinator | main | doing | - | Write limits, fairness, retention, shutdown, slim image, load test, release, ownership |
+| 2a. Rate/payload limits, fairness, retention, shutdown, health details, version | app-skeleton | e7/app-skeleton | todo | - | Launch after contract is on main |
+| 2b. Slim jlink image, k6 load test, compose env | local-infra | e7/local-infra | todo | - | Launch after contract is on main |
+| 2c. Release workflow, Trivy, CHANGELOG, ADR-008, ops guide, README | ci-docs | e7/ci-docs | todo | - | Launch after contract is on main |
+| 3. Integration (feature/e7) | coordinator | feature/e7 | todo | - | Merge 2a-2c, verify build, smoke, image size, load test |
+| 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | todo | - | Open PR to main, watch CI |
 
 ## Resume protocol
 
