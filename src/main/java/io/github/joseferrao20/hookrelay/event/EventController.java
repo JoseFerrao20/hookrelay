@@ -1,5 +1,8 @@
 package io.github.joseferrao20.hookrelay.event;
 
+import io.github.joseferrao20.hookrelay.admin.ReplayRequest;
+import io.github.joseferrao20.hookrelay.admin.ReplayResponse;
+import io.github.joseferrao20.hookrelay.admin.ReplayService;
 import io.github.joseferrao20.hookrelay.common.EventTypes;
 import io.github.joseferrao20.hookrelay.common.PageResponse;
 import jakarta.validation.Valid;
@@ -25,9 +28,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class EventController {
 
   private final EventService service;
+  private final ReplayService replay;
 
-  public EventController(EventService service) {
+  public EventController(EventService service, ReplayService replay) {
     this.service = service;
+    this.replay = replay;
+  }
+
+  @PostMapping("/{id}/replay")
+  public ResponseEntity<ReplayResponse> replay(
+      @PathVariable UUID id, @RequestBody(required = false) ReplayRequest request) {
+    return ResponseEntity.accepted()
+        .body(replay.replay(id, request == null ? null : request.endpointIds()));
   }
 
   @PostMapping

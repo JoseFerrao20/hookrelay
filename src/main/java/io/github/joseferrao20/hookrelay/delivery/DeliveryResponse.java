@@ -14,9 +14,10 @@ public record DeliveryResponse(
     Integer lastResponseStatus,
     String lastError,
     Instant createdAt,
-    Instant updatedAt) {
+    Instant updatedAt,
+    UUID replayOf) {
 
-  static DeliveryResponse from(Delivery d) {
+  public static DeliveryResponse from(Delivery d) {
     return new DeliveryResponse(
         d.getId(),
         d.getEventId(),
@@ -28,6 +29,7 @@ public record DeliveryResponse(
         d.getLastResponseStatus(),
         d.getLastError(),
         d.getCreatedAt(),
-        d.getUpdatedAt());
+        d.getUpdatedAt(),
+        d.getReplayOf());
   }
 }
