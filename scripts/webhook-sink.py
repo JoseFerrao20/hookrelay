@@ -6,6 +6,8 @@ headers, body, and body_b64 = the exact raw bytes, base64) in memory and answers
 requests as a JSON array. Two deterministic routes (also recorded):
   /status/<code>          answers with that HTTP status code
   /flaky/<key>?fail=<n>   answers 500 for the first n requests per key, then 200
+  /switch/<key>           answers with the status set via POST /control/<key> (default 200)
+  POST /control/<key>     body {"status": <code>} sets that status (answers 200, not recorded)
 Listens on 0.0.0.0:${PORT:-8080}. Stdlib only.
 """
 import base64
@@ -17,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 RECEIVED = []
 FLAKY_COUNTS = {}
+SWITCHES = {}
 LOCK = threading.Lock()
 
 
@@ -39,6 +42,20 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 data = json.dumps(RECEIVED).encode()
             self._send(200, data, "application/json")
+            return
+        parts = path_only.strip("/").split("/")
+        if self.command == "POST" and len(parts) == 2 and parts[0] == "control":
+            try:
+                code = int(json.loads(raw or b"{}")["status"])
+            except (ValueError, KeyError, TypeError):
+                self._send(400, b"body must be {\"status\": <code>}")
+                return
+            if not 100 <= code <= 599:
+                self._send(400, b"status out of range")
+                return
+            with LOCK:
+                SWITCHES[parts[1]] = code
+            self._send(200, b"ok")
             return
         record = {
             "method": self.command,
@@ -68,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
                 seen = FLAKY_COUNTS.get(parts[1], 0)
                 FLAKY_COUNTS[parts[1]] = seen + 1
             return 500 if seen < fail else 200
+        if len(parts) == 2 and parts[0] == "switch":
+            with LOCK:
+                return SWITCHES.get(parts[1], 200)
         return 200
 
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = _handle
