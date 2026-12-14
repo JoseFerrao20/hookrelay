@@ -57,3 +57,26 @@ jobs:
       - name: Stop stack
         if: always()
         run: docker compose --profile app --profile sink down -v
+
+  observability-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check alert rules
+        run: >
+          docker run --rm --entrypoint promtool
+          -v "$PWD/observability/prometheus:/cfg:ro"
+          prom/prometheus:v3.17.0 check rules /cfg/alerts.yml
+      - name: Check Prometheus config
+        # Mounted at /etc/prometheus so rule_files (/etc/prometheus/alerts.yml) resolves.
+        run: >
+          docker run --rm --entrypoint promtool
+          -v "$PWD/observability/prometheus:/etc/prometheus:ro"
+          prom/prometheus:v3.17.0 check config /etc/prometheus/prometheus.yml
+      - name: Validate Grafana dashboards
+        run: |
+          shopt -s nullglob
+          files=(observability/grafana/dashboards/*.json)
+          if [ ${#files[@]} -eq 0 ]; then echo "no dashboards found"; exit 1; fi
+          for f in "${files[@]}"; do python3 -m json.tool "$f" > /dev/null && echo "ok $f"; done

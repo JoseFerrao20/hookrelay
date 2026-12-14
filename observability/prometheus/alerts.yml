@@ -1,0 +1,57 @@
+groups:
+  - name: hookrelay
+    rules:
+      - alert: HookrelayDown
+        expr: 'up{job="hookrelay"} == 0'
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "hookrelay is down"
+          description: "Prometheus has failed to scrape the hookrelay app for 2 minutes."
+          runbook_url: "https://github.com/JoseFerrao20/hookrelay/blob/main/docs/runbooks/HookrelayDown.md"
+      - alert: HookrelayDeliveryLag
+        expr: 'hookrelay_deliveries_oldest_due_age_seconds > 300'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Deliveries are overdue"
+          description: "The oldest due delivery has waited more than 5 minutes for 5 minutes. The backlog is not being drained."
+          runbook_url: "https://github.com/JoseFerrao20/hookrelay/blob/main/docs/runbooks/HookrelayDeliveryLag.md"
+      - alert: HookrelayDeadDeliveries
+        expr: 'increase(hookrelay_deliveries_completed_total{status="dead"}[15m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Deliveries moved to DEAD"
+          description: "At least one delivery reached the DEAD state in the last 15 minutes."
+          runbook_url: "https://github.com/JoseFerrao20/hookrelay/blob/main/docs/runbooks/HookrelayDeadDeliveries.md"
+      - alert: HookrelayDlqNotEmpty
+        expr: 'hookrelay_queue_messages{queue="dlq"} > 0'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dead-letter queue is not empty"
+          description: "The DLQ has held messages for more than 5 minutes."
+          runbook_url: "https://github.com/JoseFerrao20/hookrelay/blob/main/docs/runbooks/HookrelayDlqNotEmpty.md"
+      - alert: HookrelayHighFailureRate
+        expr: '(sum(rate(hookrelay_delivery_attempts_total{outcome="failed"}[10m])) / sum(rate(hookrelay_delivery_attempts_total[10m])) > 0.5) and (sum(rate(hookrelay_delivery_attempts_total[10m])) > 0.1)'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than half of delivery attempts fail"
+          description: "Over 10 minutes, more than 50% of delivery attempts failed at a rate above 0.1 attempts/s."
+          runbook_url: "https://github.com/JoseFerrao20/hookrelay/blob/main/docs/runbooks/HookrelayHighFailureRate.md"
+      - alert: HookrelayPollerFailing
+        expr: 'increase(hookrelay_poller_failures_total[5m]) > 0'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Poller cycles are failing"
+          description: "The poller has reported failed cycles continuously for 5 minutes, so due deliveries may not be published."
+          runbook_url: "https://github.com/JoseFerrao20/hookrelay/blob/main/docs/runbooks/HookrelayPollerFailing.md"
