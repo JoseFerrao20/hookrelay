@@ -191,3 +191,4 @@ Branch: e7/app-skeleton
 - The Apache HttpClient behind `TestRestTemplate` retries 429 responses, so the rate limit tests use the JDK `HttpClient`.
 
 ### Problems
+- `./gradlew build` green (all E1-E7 tests). `@WebMvcTest` slices import `SliceSupportConfiguration` (limits beans, metrics, clock).
