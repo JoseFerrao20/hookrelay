@@ -24,7 +24,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(EventController.class)
-@Import({SecurityConfig.class, TestAuthConfiguration.class})
+@Import({
+  SecurityConfig.class,
+  TestAuthConfiguration.class,
+  io.github.joseferrao20.hookrelay.SliceSupportConfiguration.class
+})
 class EventControllerTest {
 
   @Autowired MockMvc mvc;
