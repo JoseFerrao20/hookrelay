@@ -14,6 +14,11 @@ java {
     }
 }
 
+// Security override: Spring Boot 3.5.16 ships Tomcat 10.1.55, which has CRITICAL CVEs
+// (CVE-2026-55276, -65182, -65637, -65905, -68525) fixed in later 10.1.x patch releases.
+// Remove once the Spring Boot version manages a fixed Tomcat.
+extra["tomcat.version"] = "10.1.63"
+
 repositories {
     mavenCentral()
 }
