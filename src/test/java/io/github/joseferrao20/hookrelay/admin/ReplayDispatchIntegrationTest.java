@@ -130,8 +130,12 @@ class ReplayDispatchIntegrationTest extends AdminTestBase {
     Endpoint ep = endpoint(wm.baseUrl() + "/stale", true);
     UUID id = delivery(event("order.created", Instant.now()), ep, "FAILED", 2, Instant.now());
     long oldVersion = ((Number) row(id).get("version")).longValue();
-    // Keep the poller away from the requeued row: only our hand-made message reaches the worker.
-    jdbc.update("UPDATE deliveries SET locked_until = now() + interval '1 hour' WHERE id = ?", id);
+    // An idle FAILED delivery whose automatic retry is scheduled later (no attempt in flight, so
+    // the operator retry is allowed); the future next_attempt_at keeps the poller away from it.
+    jdbc.update(
+        "UPDATE deliveries SET locked_until = NULL, next_attempt_at = now() + interval '1 hour'"
+            + " WHERE id = ?",
+        id);
     mvcRetry(id);
     jdbc.update(
         "UPDATE deliveries SET locked_until = now() + interval '1 hour',"
