@@ -7,6 +7,7 @@ import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.util.Timeout;
 import org.slf4j.Logger;
@@ -91,20 +92,12 @@ public class DispatchConfig {
    */
   @Bean
   RestClient webhookRestClient(DispatchProperties props, SsrfGuard ssrfGuard) {
-    var connectionManager =
-        PoolingHttpClientConnectionManagerBuilder.create()
-            .setDnsResolver(new SsrfDnsResolver(ssrfGuard))
-            .setDefaultConnectionConfig(
-                ConnectionConfig.custom()
-                    .setConnectTimeout(Timeout.of(props.connectTimeout()))
-                    .setSocketTimeout(Timeout.of(props.requestTimeout()))
-                    .build())
-            .build();
     CloseableHttpClient httpClient =
         HttpClients.custom()
-            .setConnectionManager(connectionManager)
+            .setConnectionManager(webhookConnectionManager(props, ssrfGuard))
             .setDefaultRequestConfig(
                 RequestConfig.custom()
+                    .setConnectionRequestTimeout(Timeout.of(props.connectTimeout()))
                     .setResponseTimeout(Timeout.of(props.requestTimeout()))
                     .setRedirectsEnabled(false)
                     .build())
@@ -114,6 +107,25 @@ public class DispatchConfig {
             .build();
     return RestClient.builder()
         .requestFactory(new HttpComponentsClientHttpRequestFactory(httpClient))
+        .build();
+  }
+
+  /**
+   * Connection pool sized to the consumer count. Each consumer sends one request at a time, so
+   * {@code consumers} connections is the most ever needed; Apache's defaults (5 per route, 25 in
+   * total) would cap parallel sends to a single receiver host at 5 whatever the consumer count.
+   */
+  static PoolingHttpClientConnectionManager webhookConnectionManager(
+      DispatchProperties props, SsrfGuard ssrfGuard) {
+    return PoolingHttpClientConnectionManagerBuilder.create()
+        .setDnsResolver(new SsrfDnsResolver(ssrfGuard))
+        .setMaxConnTotal(props.consumers())
+        .setMaxConnPerRoute(props.consumers())
+        .setDefaultConnectionConfig(
+            ConnectionConfig.custom()
+                .setConnectTimeout(Timeout.of(props.connectTimeout()))
+                .setSocketTimeout(Timeout.of(props.requestTimeout()))
+                .build())
         .build();
   }
 }
