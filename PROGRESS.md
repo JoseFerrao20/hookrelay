@@ -76,7 +76,7 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 3. Integration (feature/e5) | coordinator | feature/e5 | done | aa93fdd | - |
 | 4. PR "E5 — Observability" | coordinator | feature/e5 | done | 83906e6 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/21 (CI green: build + smoke + observability-config) |
 
-Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 springdoc 3, #13/#17 Gradle 9, #3 Temurin 25 conflict with the contract; #14 spotless and #2/#4/#5/#7 GitHub Actions look safe.
+Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) closed at the owner's request on 2026-12-14. Still open for the owner: #14, #18, #19, #20 and #2/#4/#5/#7 (look safe once CI is green).
 
 ## E6 — Admin & replay (PR https://github.com/JoseFerrao20/hookrelay/pull/22, merged)
 
