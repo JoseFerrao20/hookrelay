@@ -68,7 +68,7 @@ public class RetryPolicy {
       return dead("HTTP 410 (gone)");
     }
     if (used >= props.maxAttempts()) {
-      return dead(withSuffix(result.error(), " (gave up after " + attempt + " attempts)"));
+      return dead(withSuffix(result.error(), " (gave up after " + used + " attempts)"));
     }
     Duration wait = delay(used, result.responseStatus(), result.retryAfter());
     return new RetryDecision(DeliveryStatus.FAILED, now.plus(wait), result.error());

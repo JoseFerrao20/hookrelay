@@ -86,4 +86,20 @@ class AuthIntegrationTest {
     assertThat(docs.getStatusCode().value()).isEqualTo(200);
     assertThat(docs.getBody()).contains("\"bearer\"");
   }
+
+  @Test
+  void adminRoutesNeedTheAdminKey() {
+    String admin = "Bearer " + io.github.joseferrao20.hookrelay.TestAuthConfiguration.ADMIN_API_KEY;
+    assertUnauthorized(get("/api/v1/admin/audit", null), null);
+    ResponseEntity<String> forbidden = get("/api/v1/admin/audit", "Bearer " + API_KEY);
+    assertThat(forbidden.getStatusCode().value()).isEqualTo(403);
+    assertThat(forbidden.getHeaders().getContentType())
+        .isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+    assertThat(forbidden.getBody())
+        .contains("\"title\":\"Forbidden\"")
+        .contains("\"detail\":\"Admin API key required\"");
+    assertThat(get("/api/v1/admin/audit", admin).getStatusCode().value()).isEqualTo(200);
+    // The admin key also works on the normal API (it carries ROLE_API as well).
+    assertThat(get("/api/v1/endpoints", admin).getStatusCode().value()).isEqualTo(200);
+  }
 }

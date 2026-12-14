@@ -78,7 +78,7 @@ public final class ApiKeys {
   }
 
   /** {@code key-<first 8 hex chars of sha256(key)>}. */
-  static String fingerprintName(String key) {
+  public static String fingerprintName(String key) {
     try {
       byte[] d = MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8));
       return "key-" + HexFormat.of().formatHex(d).substring(0, 8);
