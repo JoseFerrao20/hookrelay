@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
-# ---- Build stage ----
-FROM eclipse-temurin:21-jdk AS build
+# ---- Build stage: compile, extract layers, compute a slim JRE with jlink ----
+FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /workspace
 
 # Copy wrapper and build scripts first so the Gradle distribution and
@@ -14,9 +14,32 @@ COPY src ./src
 RUN ./gradlew bootJar --no-daemon -x test \
     && java -Djarmode=tools -jar build/libs/hookrelay.jar extract --layers --destination build/extracted
 
+# Modules: computed by jdeps over the application and its dependencies, plus
+# modules that jdeps cannot see (reflection, ServiceLoader, JMX, TLS, DNS).
+RUN set -eux; \
+    DEPS="$(jdeps --ignore-missing-deps --print-module-deps --multi-release 21 \
+        --class-path 'build/extracted/dependencies/lib/*' \
+        build/extracted/application/hookrelay.jar)"; \
+    EXTRA="jdk.crypto.ec,jdk.unsupported,java.instrument,jdk.management,jdk.naming.dns,java.net.http,java.management.rmi,java.security.jgss,java.sql.rowset,jdk.zipfs"; \
+    echo "jdeps modules: $DEPS"; \
+    jlink --add-modules "$DEPS,$EXTRA" \
+        --strip-debug --no-man-pages --no-header-files --compress=zip-6 \
+        --output /opt/jre; \
+    /opt/jre/bin/java --list-modules | wc -l
+
 # ---- Runtime stage ----
-FROM eclipse-temurin:21-jre-alpine
+FROM alpine:3.24.4
+
+ARG VERSION=0.1.0
+LABEL org.opencontainers.image.title="hookrelay" \
+      org.opencontainers.image.description="Reliable webhook delivery service" \
+      org.opencontainers.image.source="https://github.com/joseferrao20/hookrelay" \
+      org.opencontainers.image.version="${VERSION}"
+
 RUN addgroup -g 10001 -S hookrelay && adduser -u 10001 -S -G hookrelay hookrelay
+ENV JAVA_HOME=/opt/jre
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+COPY --from=build /opt/jre /opt/jre
 WORKDIR /app
 
 COPY --from=build --chown=hookrelay:hookrelay /workspace/build/extracted/dependencies/ ./

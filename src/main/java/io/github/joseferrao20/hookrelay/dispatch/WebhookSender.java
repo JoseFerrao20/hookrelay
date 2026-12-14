@@ -13,6 +13,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -26,11 +29,19 @@ public class WebhookSender {
   private final Clock clock;
   private final String userAgent;
 
+  @Autowired
+  public WebhookSender(
+      RestClient webhookRestClient, Clock clock, ObjectProvider<BuildProperties> build) {
+    this.client = webhookRestClient;
+    this.clock = clock;
+    BuildProperties props = build.getIfAvailable();
+    this.userAgent = "hookrelay/" + (props != null ? props.getVersion() : "dev");
+  }
+
   public WebhookSender(RestClient webhookRestClient, Clock clock) {
     this.client = webhookRestClient;
     this.clock = clock;
-    String version = WebhookSender.class.getPackage().getImplementationVersion();
-    this.userAgent = "hookrelay/" + (version != null ? version : "0.0.1-SNAPSHOT");
+    this.userAgent = "hookrelay/dev";
   }
 
   /**

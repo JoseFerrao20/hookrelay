@@ -73,7 +73,10 @@ public class DeliveryPoller {
   public int poll() {
     Instant now = clock.instant();
     List<Object[]> leased =
-        tx.execute(status -> deliveries.leaseDue(now, now.plus(props.lease()), props.batchSize()));
+        tx.execute(
+            status ->
+                deliveries.leaseDue(
+                    now, now.plus(props.lease()), props.batchSize(), props.perEndpointBatch()));
     if (leased == null || leased.isEmpty()) {
       return 0;
     }

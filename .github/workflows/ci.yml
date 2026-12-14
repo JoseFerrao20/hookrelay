@@ -58,6 +58,41 @@ jobs:
         if: always()
         run: docker compose --profile app --profile sink down -v
 
+  image-scan:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          tags: hookrelay:scan
+      - name: Scan image for CVEs
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: hookrelay:scan
+          format: table
+          output: trivy-report.txt
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivyignores: .trivyignore
+          exit-code: '1'
+      - name: Show scan report
+        if: always()
+        run: cat trivy-report.txt || true
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+          if-no-files-found: ignore
+
   observability-config:
     runs-on: ubuntu-latest
     timeout-minutes: 10

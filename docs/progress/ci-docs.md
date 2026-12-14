@@ -115,3 +115,23 @@ Branch: e6/ci-docs
 
 ### Problems
 - none
+
+## E7
+
+Branch: e7/ci-docs
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| release.yml, image-scan job | done | see git log | - |
+| CHANGELOG, ADR 0008, deployment guide, RateLimiting runbook | done | see git log | - |
+| README (Limits, Retention, Releases, roadmap, Future work) | done | see git log | - |
+
+### Decisions
+- Release notes extracted with awk from the `## [<version>]` heading to the next `## [` heading; tested locally (53 lines for 0.1.0); the job fails if empty.
+- Version check uses sed on the `version = "..."` line of build.gradle.kts.
+- CHANGELOG dated 2026-12-14.
+- Runbook metric names assume `hookrelay_events_ingested_total` exists (E5).
+
+### Problems
+- actionlint (rhysd/actionlint via Docker) passes with exit 0 on both workflows; YAML parses.
+- Deployment guide and README config names for retention/limits follow the E7 contract; not verified against the app code (built in parallel).

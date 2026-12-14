@@ -1,4 +1,4 @@
-.PHONY: up down logs ps app clean run smoke build format up-all down-all up-obs down-obs
+.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs
 
 run:
 	./gradlew bootRun
@@ -51,3 +51,12 @@ up-obs:
 
 down-obs:
 	docker compose --profile app --profile sink --profile observability down -v
+
+# k6 ingest load test on the compose network (postgres, rabbitmq, app and sink).
+# Recreates the app with the API rate limit raised for the run, then prints a report.
+# Usage: make loadtest [RATE=50] [DURATION=60s] [ENDPOINTS=5]
+loadtest:
+	HOOKRELAY_LIMITS_API_RATE=$${LOADTEST_API_RATE:-100000} HOOKRELAY_LIMITS_API_BURST=$${LOADTEST_API_BURST:-200000} \
+	docker compose --profile app --profile sink up -d --wait
+	rc=0; docker compose --profile loadtest run --rm k6 || rc=$$?; \
+	./loadtest/report.sh; exit $$rc

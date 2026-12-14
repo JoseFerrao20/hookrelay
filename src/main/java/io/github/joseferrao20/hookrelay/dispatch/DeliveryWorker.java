@@ -94,7 +94,7 @@ public class DeliveryWorker {
 
   @RabbitListener(
       queues = DispatchConfig.QUEUE,
-      concurrency = "${hookrelay.dispatch.consumers:4}",
+      concurrency = "${hookrelay.dispatch.consumers:16}",
       autoStartup = "${hookrelay.dispatch.enabled:true}")
   public void onMessage(DeliveryMessage message) {
     MDC.put("deliveryId", message.deliveryId().toString());
