@@ -96,10 +96,10 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 |------|-------|--------|--------|-------------|-------------|
 | 0. Merge E6 (PR #22) | coordinator | main | done | b1d2b7f | - |
 | 1. E7 contract (docs/contracts/E7.md) | coordinator | main | done | 78370bd | - |
-| 2a. Rate/payload limits, fairness, retention, shutdown, health details, version | app-skeleton | e7/app-skeleton | doing | - | Running (see docs/progress/app-skeleton.md) |
+| 2a. Rate/payload limits, fairness, retention, shutdown, health details, version | app-skeleton | e7/app-skeleton | done | 9408320 | - |
 | 2b. Slim jlink image, k6 load test, compose env | local-infra | e7/local-infra | done | 1bec2c7 | Fix k6 teardown draining; run E7 smoke + baseline in integration |
 | 2c. Release workflow, Trivy, CHANGELOG, ADR-008, ops guide, README | ci-docs | e7/ci-docs | done | 8265b81 | Check documented limit/retention property names against src in integration |
-| 3. Integration (feature/e7) | coordinator | feature/e7 | todo | - | Merge 2a-2c, verify build, smoke, image size, load test |
+| 3. Integration (feature/e7) | coordinator | feature/e7 | doing | - | Merge app-skeleton, build, docs vs src names, smoke on slim image, load baseline |
 | 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | todo | - | Open PR to main, watch CI |
 
 ## Resume protocol
