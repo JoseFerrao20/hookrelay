@@ -21,6 +21,8 @@ RECEIVED = []
 FLAKY_COUNTS = {}
 SWITCHES = {}
 LOCK = threading.Lock()
+# Keep only the most recent requests so a load test cannot exhaust memory.
+MAX_RECORDS = int(os.environ.get("MAX_RECORDS", "20000"))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -66,6 +68,8 @@ class Handler(BaseHTTPRequestHandler):
         }
         with LOCK:
             RECEIVED.append(record)
+            if len(RECEIVED) > MAX_RECORDS:
+                RECEIVED[:] = RECEIVED[-MAX_RECORDS:]
         self._send(self._status_for(path_only), b"ok")
 
     def _status_for(self, path_only):

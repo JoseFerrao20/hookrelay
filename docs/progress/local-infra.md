@@ -134,3 +134,28 @@ Branch: e6/local-infra
 
 ### Problems
 - E6 API not on this branch: new smoke steps only exercised against a mock.
+
+## E7
+
+Branch: e7/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Slim jlink `Dockerfile` (jdk-alpine build, `alpine:3.24.4` runtime, uid 10001, OCI labels, `ARG VERSION=0.1.0`) | done (jlink/runtime stages validated with a host-built jar; full smoke steps 1-19 pass on it) | see git log | CI validates the in-container Gradle build |
+| `loadtest/ingest.js`, `loadtest/report.sh`, `make loadtest`, compose `k6` service (profile `loadtest`) | done (RATE=20 DURATION=20s run against the E6 stack: thresholds met, report printed) | see git log | coordinator records the baseline (default RATE=50, 60s) on E7 code |
+| compose + `.env.example` E7 variables | done (compose config ok) | see git log | - |
+| smoke steps 20-21 (413, anonymous health/info); cleanup is now step 22 | done (validated vs a throwaway mock; fail on E6 as expected) | see git log | coordinator runs `make up-all && make smoke` on E7 code |
+
+### Image size (hookrelay:local)
+- Before (eclipse-temurin:21-jre-alpine, E6 app): layers ~272 MB (165 MB dependencies + 44 MB base-less JRE layer + 62.7 MB JRE), `docker images` DISK USAGE 414-430 MB, content (compressed) 133-142 MB.
+- After (jlink 26 modules on alpine:3.24.4): layers ~149 MB (JRE 64 MB, app layers 75.6 MB, alpine 9 MB), `docker images` DISK USAGE 261 MB (containerd unpacked accounting), content 112 MB. The ≤ 200 MB target holds by layer size.
+
+### Decisions
+- jdeps runs on the extracted application jar with `--class-path` over the extracted dependency jars; extra modules: `jdk.crypto.ec, jdk.unsupported, java.instrument, jdk.management, jdk.naming.dns, java.net.http` (contract) plus `java.management.rmi, java.security.jgss, java.sql.rowset, jdk.zipfs`. `jdk.localedata` omitted (not needed). The resulting runtime has 26 modules.
+- `make loadtest` recreates the app with `HOOKRELAY_LIMITS_API_RATE=100000`/`BURST=200000` (override with `LOADTEST_API_RATE`/`LOADTEST_API_BURST`); the raised limits persist until the app is next recreated (`make up-all`). k6 runs as a compose service in the `loadtest` profile, so it joins the project network automatically.
+- `report.sh` waits up to `DRAIN_SECONDS` (60) for the backlog to drain; latency percentiles are linear estimates from the histogram buckets (coarse: first bucket is 1 s).
+- `webhook-sink.py` now keeps only the latest `MAX_RECORDS` (20000) requests so load tests cannot exhaust memory.
+
+### Problems
+- In-container Gradle fails here (TLS interception of Maven Central), so the build stage was validated with a temporary Dockerfile + context outside the repo that copies a host-built `hookrelay.jar` and is otherwise identical.
+- k6 teardown deletes endpoints right after the run, so deliveries still queued are completed as `dead`/skipped (reflected in the report on the E6 run); the latency numbers are therefore best read from a run long enough to drain, or by raising DURATION.
