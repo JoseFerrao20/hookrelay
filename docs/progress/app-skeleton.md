@@ -112,3 +112,18 @@ Branch: e4/app-skeleton
 
 ### Problems
 - None. `./gradlew build` green.
+
+## E5
+
+Branch: e5/app-skeleton
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Progress section | done | see git log | - |
+| Deps + prometheus endpoint + counters/timers | doing | - | implement HookrelayMetrics |
+| MetricsSampler gauges | todo | - | - |
+| RequestIdFilter + worker MDC + log lines | todo | - | - |
+| Tracing config + observations + no-leak test | todo | - | - |
+
+### Decisions
+- Metrics are recorded through one `HookrelayMetrics` component (package `observability`) that pre-registers every series with a fixed tag set, so all names appear on `/actuator/prometheus` from startup.
