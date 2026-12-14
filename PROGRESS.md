@@ -83,10 +83,10 @@ Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 spring
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
 | 0. Merge E5 (PR #21) | coordinator | main | done | a2a6735 | - |
-| 1. E6 contract (docs/contracts/E6.md) | coordinator | main | doing | - | Write retry/replay semantics, admin role, audit, DLQ ops, V5, tests, ownership |
-| 2a. Retry, replay, recovery, admin role, audit, DLQ ops | app-skeleton | e6/app-skeleton | todo | - | Launch after contract is on main |
-| 2b. Sink control route, admin key env, E6 smoke | local-infra | e6/local-infra | todo | - | Launch after contract is on main |
-| 2c. ADR-007, README admin section, runbook updates | ci-docs | e6/ci-docs | todo | - | Launch after contract is on main |
+| 1. E6 contract (docs/contracts/E6.md) | coordinator | main | done | f652165 | - |
+| 2a. Retry, replay, recovery, admin role, audit, DLQ ops | app-skeleton | e6/app-skeleton | doing | - | Running (see docs/progress/app-skeleton.md) |
+| 2b. Sink control route, admin key env, E6 smoke | local-infra | e6/local-infra | doing | - | Running (see docs/progress/local-infra.md) |
+| 2c. ADR-007, README admin section, runbook updates | ci-docs | e6/ci-docs | doing | - | Running (see docs/progress/ci-docs.md) |
 | 3. Integration (feature/e6) | coordinator | feature/e6 | todo | - | Merge 2a-2c, verify build, smoke |
 | 4. PR "E6 — Admin & replay" | coordinator | feature/e6 | todo | - | Open PR to main, watch CI |
 
