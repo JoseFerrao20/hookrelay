@@ -87,8 +87,8 @@ Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 spring
 | 2a. Retry, replay, recovery, admin role, audit, DLQ ops | app-skeleton | e6/app-skeleton | done | 8a4aea8 | - |
 | 2b. Sink control route, admin key env, E6 smoke | local-infra | e6/local-infra | done | ea03c29 | Run full smoke against real app in integration (mock only so far) |
 | 2c. ADR-007, README admin section, runbook updates | ci-docs | e6/ci-docs | done | 77ad130 | Check README examples against real API in integration |
-| 3. Integration (feature/e6) | coordinator | feature/e6 | doing | - | Merge 2a-2c, review, build, full smoke |
-| 4. PR "E6 — Admin & replay" | coordinator | feature/e6 | todo | - | Open PR to main, watch CI |
+| 3. Integration (feature/e6) | coordinator | feature/e6 | done | 0814b1e | - |
+| 4. PR "E6 — Admin & replay" | coordinator | feature/e6 | doing | - | Open PR to main, watch CI |
 
 ## Resume protocol
 
