@@ -288,7 +288,38 @@ if [ "$HTTP_STATUS" = "201" ]; then
 fi
 expect_status 400
 
-step "15. delete all endpoints, then GET must be 404"
+step "15. /actuator/prometheus requires the API key (401 without, 200 with)"
+PROM_NOAUTH_STATUS="$(curl -sS -o "$BODY_FILE" -w '%{http_code}' "$BASE_URL/actuator/prometheus")" \
+  || fail "request failed: GET $BASE_URL/actuator/prometheus"
+[ "$PROM_NOAUTH_STATUS" = "401" ] || fail "expected HTTP 401 without an API key but got $PROM_NOAUTH_STATUS"
+request GET "$BASE_URL/actuator/prometheus"
+expect_status 200
+
+# series_positive NAME LABEL_FRAGMENT -> succeeds if a sample of NAME{...} whose labels contain
+# LABEL_FRAGMENT has a value > 0 (reads the body saved in $BODY_FILE)
+series_positive() {
+  awk -v name="$1" -v frag="$2" \
+    'index($0, name "{") == 1 && index($0, frag) > 0 { if ($NF + 0 > 0) found = 1 } END { exit found ? 0 : 1 }' \
+    "$BODY_FILE"
+}
+series_present() {
+  grep -q "^$1{.*$2" "$BODY_FILE"
+}
+series_positive hookrelay_delivery_attempts_total 'outcome="succeeded"' \
+  || fail "hookrelay_delivery_attempts_total{outcome=\"succeeded\"} is missing or not > 0"
+series_positive hookrelay_deliveries_completed_total 'status="succeeded"' \
+  || fail "hookrelay_deliveries_completed_total{status=\"succeeded\"} is missing or not > 0"
+series_present hookrelay_queue_messages 'queue="dlq"' \
+  || fail "hookrelay_queue_messages{queue=\"dlq\"} is missing"
+
+step "16. X-Request-Id is echoed in the response header"
+RID="smoke-$(date +%s)-$RANDOM"
+request GET "$API/endpoints" -H "X-Request-Id: $RID"
+expect_status 200
+ECHOED="$(tr -d '\r' <"$HEADERS_FILE" | awk -F': *' 'tolower($1) == "x-request-id" { print $2; exit }')"
+[ "$ECHOED" = "$RID" ] || fail "expected X-Request-Id '$RID' in the response but got '$ECHOED'"
+
+step "17. delete all endpoints, then GET must be 404"
 for id in $FLAKY_ENDPOINT_ID $GONE_ENDPOINT_ID; do
   request DELETE "$API/endpoints/$id"
   expect_status 204
