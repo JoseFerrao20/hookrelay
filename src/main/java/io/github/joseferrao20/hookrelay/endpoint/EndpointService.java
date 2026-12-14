@@ -1,5 +1,6 @@
 package io.github.joseferrao20.hookrelay.endpoint;
 
+import io.github.joseferrao20.hookrelay.audit.AuditService;
 import io.github.joseferrao20.hookrelay.common.NotFoundException;
 import io.github.joseferrao20.hookrelay.common.PageResponse;
 import io.github.joseferrao20.hookrelay.common.Pagination;
@@ -8,8 +9,10 @@ import io.github.joseferrao20.hookrelay.security.SsrfGuard;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,9 +26,15 @@ public class EndpointService {
   private final Clock clock;
   private final SecretCipher cipher;
   private final SsrfGuard ssrfGuard;
+  private final AuditService audit;
 
   public EndpointService(
-      EndpointRepository repository, Clock clock, SecretCipher cipher, SsrfGuard ssrfGuard) {
+      EndpointRepository repository,
+      Clock clock,
+      SecretCipher cipher,
+      SsrfGuard ssrfGuard,
+      AuditService audit) {
+    this.audit = audit;
     this.repository = repository;
     this.clock = clock;
     this.cipher = cipher;
@@ -46,7 +55,15 @@ public class EndpointService {
             request.enabled() == null || request.enabled(),
             new HashSet<>(request.eventTypes()),
             clock.instant());
-    return EndpointCreatedResponse.from(repository.save(endpoint), secret);
+    repository.save(endpoint);
+    audit.record(
+        AuditService.ENDPOINT_CREATE,
+        "endpoint",
+        id,
+        AuditService.details(
+            "eventTypes", request.eventTypes().stream().sorted().toList(),
+            "enabled", endpoint.isEnabled()));
+    return EndpointCreatedResponse.from(endpoint, secret);
   }
 
   /**
@@ -66,6 +83,11 @@ public class EndpointService {
     }
     endpoint.rotateSecret(cipher.encrypt(id, newSecret), previous, previousExpiresAt);
     endpoint.touch(now);
+    audit.record(
+        AuditService.ENDPOINT_SECRET_ROTATE,
+        "endpoint",
+        id,
+        AuditService.details("graceSeconds", graceSeconds));
     return new RotateSecretResponse(newSecret, previousExpiresAt);
   }
 
@@ -84,26 +106,38 @@ public class EndpointService {
   @Transactional
   public EndpointResponse update(UUID id, UpdateEndpointRequest request) {
     Endpoint endpoint = find(id);
+    List<String> changed = new ArrayList<>();
     if (request.url() != null) {
       ssrfGuard.validateForSave(request.url());
       endpoint.setUrl(request.url());
+      changed.add("url");
     }
     if (request.description() != null) {
       endpoint.setDescription(request.description());
+      changed.add("description");
     }
     if (request.eventTypes() != null) {
       endpoint.replaceEventTypes(new HashSet<>(request.eventTypes()));
+      changed.add("eventTypes");
     }
     if (request.enabled() != null) {
       endpoint.setEnabled(request.enabled());
+      changed.add("enabled");
     }
     endpoint.touch(clock.instant());
+    audit.record(
+        AuditService.ENDPOINT_UPDATE,
+        "endpoint",
+        id,
+        AuditService.details(
+            "changedFields", changed, "urlChanged", changed.contains("url") ? true : null));
     return EndpointResponse.from(endpoint);
   }
 
   @Transactional
   public void delete(UUID id) {
     find(id).markDeleted(clock.instant());
+    audit.record(AuditService.ENDPOINT_DELETE, "endpoint", id, AuditService.details());
   }
 
   private Endpoint find(UUID id) {

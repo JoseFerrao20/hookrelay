@@ -32,13 +32,22 @@ class ApiKeyAuthFilter extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
     String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-    if (header != null
-        && header.regionMatches(true, 0, PREFIX, 0, PREFIX.length())
-        && authenticator.isValid(header.substring(PREFIX.length()).trim())) {
-      SecurityContextHolder.getContext()
-          .setAuthentication(
-              UsernamePasswordAuthenticationToken.authenticated(
-                  "api-key", null, List.of(new SimpleGrantedAuthority("ROLE_API"))));
+    if (header != null && header.regionMatches(true, 0, PREFIX, 0, PREFIX.length())) {
+      authenticator
+          .authenticate(header.substring(PREFIX.length()).trim())
+          .ifPresent(
+              principal -> {
+                List<SimpleGrantedAuthority> roles =
+                    principal.admin()
+                        ? List.of(
+                            new SimpleGrantedAuthority("ROLE_API"),
+                            new SimpleGrantedAuthority("ROLE_ADMIN"))
+                        : List.of(new SimpleGrantedAuthority("ROLE_API"));
+                SecurityContextHolder.getContext()
+                    .setAuthentication(
+                        UsernamePasswordAuthenticationToken.authenticated(
+                            principal.name(), null, roles));
+              });
     }
     chain.doFilter(request, response);
   }

@@ -77,6 +77,8 @@ public class DeliveryWorker {
   /** Everything needed to send, loaded in the claim transaction. */
   private record Claim(
       int attemptNumber,
+      int attemptOffset,
+      UUID replayOf,
       long version,
       UUID eventId,
       UUID endpointId,
@@ -140,6 +142,7 @@ public class DeliveryWorker {
       SendResult result =
           sender.send(
               message.deliveryId(),
+              claim.replayOf(),
               claim.eventId(),
               claim.eventType(),
               claim.attemptNumber(),
@@ -200,6 +203,8 @@ public class DeliveryWorker {
     List<String> secrets = blocked == null ? signingSecrets(endpoint, now) : List.of();
     return new Claim(
         attemptNumber,
+        delivery.getAttemptOffset(),
+        delivery.getReplayOf(),
         version,
         event.getId(),
         endpoint.getId(),
@@ -230,7 +235,8 @@ public class DeliveryWorker {
     RetryDecision decision =
         blockedReason != null
             ? RetryPolicy.dead(blockedReason)
-            : retryPolicy.decide(claim.attemptNumber(), result, clock.instant());
+            : retryPolicy.decide(
+                claim.attemptNumber(), claim.attemptOffset(), result, clock.instant());
     Integer updated =
         tx.execute(
             s -> {

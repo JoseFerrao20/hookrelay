@@ -28,7 +28,7 @@ public class SecurityConfig {
   @Bean
   SecurityFilterChain apiSecurityFilterChain(
       HttpSecurity http, SecurityProperties props, ObjectMapper mapper) throws Exception {
-    ApiKeyAuthFilter filter = new ApiKeyAuthFilter(new ApiKeyAuthenticator(props.apiKeys()));
+    ApiKeyAuthFilter filter = new ApiKeyAuthFilter(new ApiKeyAuthenticator(props.keyEntries()));
     http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .formLogin(AbstractHttpConfigurer::disable)
@@ -36,9 +36,17 @@ public class SecurityConfig {
         .logout(AbstractHttpConfigurer::disable)
         .requestCache(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(
-            a -> a.requestMatchers(PUBLIC_PATHS).permitAll().anyRequest().authenticated())
+            a ->
+                a.requestMatchers(PUBLIC_PATHS)
+                    .permitAll()
+                    .requestMatchers("/api/v1/admin/**")
+                    .hasRole("ADMIN")
+                    .anyRequest()
+                    .authenticated())
         .exceptionHandling(
-            e -> e.authenticationEntryPoint(new ProblemAuthenticationEntryPoint(mapper)))
+            e ->
+                e.authenticationEntryPoint(new ProblemAuthenticationEntryPoint(mapper))
+                    .accessDeniedHandler(new ProblemAccessDeniedHandler(mapper)))
         .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }

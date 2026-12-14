@@ -45,6 +45,19 @@ public class WebhookSender {
       String url,
       JsonNode payload,
       List<String> signingSecrets) {
+    return send(deliveryId, null, eventId, eventType, attempt, url, payload, signingSecrets);
+  }
+
+  /** As above; {@code replayOf} (nullable) adds {@code Hookrelay-Replay-Of}, unsigned. */
+  public SendResult send(
+      UUID deliveryId,
+      UUID replayOf,
+      UUID eventId,
+      String eventType,
+      int attempt,
+      String url,
+      JsonNode payload,
+      List<String> signingSecrets) {
     long start = System.nanoTime();
     byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
     long timestamp = clock.instant().getEpochSecond();
@@ -53,6 +66,12 @@ public class WebhookSender {
           client
               .post()
               .uri(url)
+              .headers(
+                  h -> {
+                    if (replayOf != null) {
+                      h.set("Hookrelay-Replay-Of", replayOf.toString());
+                    }
+                  })
               .contentType(MediaType.APPLICATION_JSON)
               .header("User-Agent", userAgent)
               .header("Hookrelay-Delivery-Id", deliveryId.toString())

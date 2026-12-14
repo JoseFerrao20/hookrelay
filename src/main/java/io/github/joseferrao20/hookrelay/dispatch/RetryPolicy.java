@@ -52,16 +52,25 @@ public class RetryPolicy {
   }
 
   public RetryDecision decide(int attempt, SendResult result, Instant now) {
+    return decide(attempt, 0, result, now);
+  }
+
+  /**
+   * Like {@link #decide(int, SendResult, Instant)} with a retry budget that starts after {@code
+   * attemptOffset} attempts: exhaustion and the backoff exponent use {@code attempt - offset}.
+   */
+  public RetryDecision decide(int attempt, int attemptOffset, SendResult result, Instant now) {
+    int used = attempt - attemptOffset;
     if (result.succeeded()) {
       return new RetryDecision(DeliveryStatus.SUCCEEDED, null, null);
     }
     if (result.responseStatus() != null && result.responseStatus() == 410) {
       return dead("HTTP 410 (gone)");
     }
-    if (attempt >= props.maxAttempts()) {
+    if (used >= props.maxAttempts()) {
       return dead(withSuffix(result.error(), " (gave up after " + attempt + " attempts)"));
     }
-    Duration wait = delay(attempt, result.responseStatus(), result.retryAfter());
+    Duration wait = delay(used, result.responseStatus(), result.retryAfter());
     return new RetryDecision(DeliveryStatus.FAILED, now.plus(wait), result.error());
   }
 
