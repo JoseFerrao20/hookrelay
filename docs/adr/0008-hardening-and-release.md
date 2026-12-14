@@ -31,12 +31,14 @@ check of `Content-Length`. The answer is `413`.
 
 **Fairness through a windowed lease.** The poller ranks due deliveries per
 endpoint with `ROW_NUMBER() OVER (PARTITION BY endpoint_id ...)` and leases at
-most `per-endpoint-batch` (20) per endpoint per poll. PostgreSQL forbids
+most `per-endpoint-batch` (100) per endpoint per poll. PostgreSQL forbids
 `FOR UPDATE` with window functions, so the ranking is an unlocked inner query
 and the lock is taken by an outer `SELECT ... WHERE id IN (...) FOR UPDATE SKIP
 LOCKED` that repeats the due conditions. This gives each endpoint an effective
 rate of `per-endpoint-batch` sends per poll interval per instance, so one busy
 or bulk-retried endpoint cannot starve the rest or flood a receiver.
+
+Defaults come from the E7 load test (`make loadtest`, 50 events/s × 5 endpoints = 250 deliveries/s): `consumers 16`, `batch-size 500`, `per-endpoint-batch 100`, with the webhook connection pool sized to `consumers` (Apache's default of 5 connections per route capped a single receiver host at 5 parallel sends). Baseline on one instance: 250 deliveries/s sustained, delivery latency p50 0.95 s / p95 1.7 s (bounded by the 1 s poll interval), API p95 31 ms, 0 failed requests, 0 dead deliveries.
 
 **Retention.** `RetentionJob` deletes in batches, taking
 `pg_try_advisory_xact_lock` in each transaction so only one instance cleans at

@@ -233,11 +233,11 @@ Properties live under `hookrelay.dispatch`; each can be set by environment varia
 |----------|---------|---------|
 | `enabled` | `HOOKRELAY_DISPATCH_ENABLED` | `true` |
 | `poll-interval` | `HOOKRELAY_DISPATCH_POLL_INTERVAL` | `1s` |
-| `batch-size` | `HOOKRELAY_DISPATCH_BATCH_SIZE` | `100` |
+| `batch-size` | `HOOKRELAY_DISPATCH_BATCH_SIZE` | `500` |
 | `lease` | `HOOKRELAY_DISPATCH_LEASE` | `60s` (must exceed connect + request timeout) |
 | `connect-timeout` | `HOOKRELAY_DISPATCH_CONNECT_TIMEOUT` | `5s` |
 | `request-timeout` | `HOOKRELAY_DISPATCH_REQUEST_TIMEOUT` | `10s` |
-| `consumers` | `HOOKRELAY_DISPATCH_CONSUMERS` | `4` |
+| `consumers` | `HOOKRELAY_DISPATCH_CONSUMERS` | `16` |
 
 With `enabled=false` neither the poller nor the listener runs; the API works as before.
 
@@ -576,7 +576,7 @@ pull request and push to `main`. Commits follow
 | Burst (bucket size) | `hookrelay.limits.api.burst` / `HOOKRELAY_LIMITS_API_BURST` | `200` |
 | Rate limit on/off | `hookrelay.limits.api.enabled` / `HOOKRELAY_LIMITS_API_ENABLED` | `true` |
 | Max request body | `hookrelay.limits.max-body-bytes` / `HOOKRELAY_LIMITS_MAX_BODY_BYTES` | `262144` (256 KiB) |
-| Deliveries leased per endpoint per poll | `hookrelay.dispatch.per-endpoint-batch` / `HOOKRELAY_DISPATCH_PER_ENDPOINT_BATCH` | `20` |
+| Deliveries leased per endpoint per poll | `hookrelay.dispatch.per-endpoint-batch` / `HOOKRELAY_DISPATCH_PER_ENDPOINT_BATCH` | `100` |
 
 Authenticated `/api/v1/**` calls are limited per API key name with an in-memory
 token bucket. Over the limit the API answers `429` with `Retry-After`; a body

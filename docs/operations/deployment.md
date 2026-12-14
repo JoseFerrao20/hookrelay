@@ -55,9 +55,9 @@ Instances share nothing but PostgreSQL and RabbitMQ and are safe to scale out:
 
 | Setting | Env var | Default |
 |---------|---------|---------|
-| Worker consumers | `HOOKRELAY_DISPATCH_CONSUMERS` | `4` |
-| Poll batch | `HOOKRELAY_DISPATCH_BATCH_SIZE` | `100` |
-| Per-endpoint batch | `HOOKRELAY_DISPATCH_PER_ENDPOINT_BATCH` | `20` |
+| Worker consumers | `HOOKRELAY_DISPATCH_CONSUMERS` | `16` |
+| Poll batch | `HOOKRELAY_DISPATCH_BATCH_SIZE` | `500` |
+| Per-endpoint batch | `HOOKRELAY_DISPATCH_PER_ENDPOINT_BATCH` | `100` |
 | Poll interval | `HOOKRELAY_DISPATCH_POLL_INTERVAL` | `1s` |
 | API rate / burst | `HOOKRELAY_LIMITS_API_RATE` / `_BURST` | `100` / `200` |
 | Max body | `HOOKRELAY_LIMITS_MAX_BODY_BYTES` | `262144` |
