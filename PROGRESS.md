@@ -97,7 +97,7 @@ Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 spring
 | 0. Merge E6 (PR #22) | coordinator | main | done | b1d2b7f | - |
 | 1. E7 contract (docs/contracts/E7.md) | coordinator | main | done | 78370bd | - |
 | 2a. Rate/payload limits, fairness, retention, shutdown, health details, version | app-skeleton | e7/app-skeleton | doing | - | Running (see docs/progress/app-skeleton.md) |
-| 2b. Slim jlink image, k6 load test, compose env | local-infra | e7/local-infra | doing | - | Running (see docs/progress/local-infra.md) |
+| 2b. Slim jlink image, k6 load test, compose env | local-infra | e7/local-infra | done | 1bec2c7 | Fix k6 teardown draining; run E7 smoke + baseline in integration |
 | 2c. Release workflow, Trivy, CHANGELOG, ADR-008, ops guide, README | ci-docs | e7/ci-docs | done | 8265b81 | Check documented limit/retention property names against src in integration |
 | 3. Integration (feature/e7) | coordinator | feature/e7 | todo | - | Merge 2a-2c, verify build, smoke, image size, load test |
 | 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | todo | - | Open PR to main, watch CI |
