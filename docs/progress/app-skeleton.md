@@ -137,3 +137,23 @@ Branch: e5/app-skeleton
 
 ### Problems
 - None. `./gradlew build` green; live run against compose postgres/rabbitmq showed all series on `/actuator/prometheus` (401 without key, 200 with), ECS JSON logs, and `X-Request-Id` echoed.
+
+## E6
+
+Branch: e6/app-skeleton
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Progress section | done | see git log | - |
+| V5 + entities + RetryPolicy offset | todo | - | write migration, Delivery fields, offset in policy/worker |
+| Named keys + admin role | todo | - | - |
+| Audit model/service | todo | - | - |
+| Retry, bulk retry | todo | - | - |
+| Replay, recover | todo | - | - |
+| DLQ admin | todo | - | - |
+| Remaining tests | todo | - | - |
+
+### Decisions
+
+### Problems
+- None yet.
