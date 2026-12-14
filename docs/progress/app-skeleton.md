@@ -173,13 +173,21 @@ Branch: e7/app-skeleton
 | Task | Status (todo/doing/done) | Last commit | Next action |
 |------|--------------------------|-------------|-------------|
 | Progress section | done | see git log | - |
-| Version + buildInfo + shutdown + health details | todo | - | implement |
-| Body size limit | todo | - | implement |
-| API rate limit | todo | - | implement |
-| Fairness lease query | todo | - | implement |
-| RetentionJob | todo | - | implement |
-| Tests | todo | - | implement |
+| Version + buildInfo + shutdown + health details | done | see git log | - |
+| Body size limit | done | see git log | - |
+| API rate limit | done | see git log | - |
+| Fairness lease query | done | see git log | - |
+| RetentionJob | done | see git log | - |
+| Tests | done | see git log | - |
 
 ### Decisions
+- Rate limit filter runs inside the security chain right after API key authentication; anonymous requests pass through and get 401. Buckets are keyed by API key name, use the injectable `Clock` bean, and are per instance. `Retry-After` is `ceil((1 - tokens) / rate)`, min 1.
+- Body limit filter is a servlet filter ordered right after `RequestIdFilter`, before security (oversized unauthenticated bodies get 413 too). For requests without `Content-Length` it reads at most max+1 bytes into memory and replays them to the controller (bodies are small by contract).
+- `hookrelay.api.rate_limited` counters are registered lazily per key name (names come from config); the other new series are pre-registered.
+- Retention: each batch (one transaction) takes `pg_try_advisory_xact_lock(7316001)` and deletes up to `batch-size` events (+ deliveries, attempts), `batch-size` purgeable endpoints and `batch-size` audit rows. First scheduled run happens after one interval (initial delay), so tests and startup are unaffected; tests call `RetentionJob.run()` directly.
+- Fairness: the inner ranking query is nested in a middle `SELECT ... FOR UPDATE SKIP LOCKED` that repeats the due conditions; `DispatchProperties` gained `perEndpointBatch` (default 20).
+- `WebhookSender` reads the version from `BuildProperties` (`hookrelay/0.1.0`); the 2-arg constructor is kept for unit tests and uses `dev`.
+- Added `spring.task.scheduling.shutdown.await-termination` so the scheduler drains on shutdown.
+- The Apache HttpClient behind `TestRestTemplate` retries 429 responses, so the rate limit tests use the JDK `HttpClient`.
 
 ### Problems

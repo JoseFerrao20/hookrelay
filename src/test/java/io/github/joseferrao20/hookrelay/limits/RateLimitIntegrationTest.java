@@ -16,13 +16,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -71,7 +68,7 @@ class RateLimitIntegrationTest {
     }
   }
 
-  @Autowired TestRestTemplate rest;
+  @org.springframework.boot.test.web.server.LocalServerPort int port;
   @Autowired MutableClock clock;
   @Autowired MeterRegistry registry;
 
@@ -80,12 +77,24 @@ class RateLimitIntegrationTest {
     clock.advance(Duration.ofHours(1));
   }
 
+  /** Plain JDK client: the Apache client behind TestRestTemplate retries 429 responses. */
   private ResponseEntity<String> get(String path, String key) {
-    HttpHeaders headers = new HttpHeaders();
-    if (key != null) {
-      headers.setBearerAuth(key);
+    try {
+      java.net.http.HttpRequest.Builder b =
+          java.net.http.HttpRequest.newBuilder(
+              java.net.URI.create("http://localhost:" + port + path));
+      if (key != null) {
+        b.header("Authorization", "Bearer " + key);
+      }
+      java.net.http.HttpResponse<String> r =
+          java.net.http.HttpClient.newHttpClient()
+              .send(b.build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+      HttpHeaders headers = new HttpHeaders();
+      r.headers().map().forEach(headers::addAll);
+      return ResponseEntity.status(r.statusCode()).headers(headers).body(r.body());
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
     }
-    return rest.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
   }
 
   @Test
@@ -137,16 +146,19 @@ class RateLimitIntegrationTest {
   @Test
   void metricIncrementsPerKeyName() {
     double before = counter();
+    StringBuilder codes = new StringBuilder();
     for (int i = 0; i < 5; i++) {
-      get("/api/v1/endpoints", API_KEY);
+      codes.append(get("/api/v1/endpoints", API_KEY).getStatusCode().value()).append(' ');
     }
+    assertThat(codes.toString()).isEqualTo("200 200 200 429 429 ");
     assertThat(counter() - before).isEqualTo(2.0);
   }
 
   private double counter() {
     return registry.find("hookrelay.api.rate_limited").counters().stream()
-        .filter(c -> c.getId().getTag("key") != null && !"admin".equals(c.getId().getTag("key")))
+        .filter(c -> !"admin".equals(c.getId().getTag("key")))
         .mapToDouble(io.micrometer.core.instrument.Counter::count)
-        .sum();
+        .max()
+        .orElse(0);
   }
 }
