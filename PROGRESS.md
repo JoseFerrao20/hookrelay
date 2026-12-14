@@ -99,8 +99,8 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2a. Rate/payload limits, fairness, retention, shutdown, health details, version | app-skeleton | e7/app-skeleton | done | 9408320 | - |
 | 2b. Slim jlink image, k6 load test, compose env | local-infra | e7/local-infra | done | 1bec2c7 | Fix k6 teardown draining; run E7 smoke + baseline in integration |
 | 2c. Release workflow, Trivy, CHANGELOG, ADR-008, ops guide, README | ci-docs | e7/ci-docs | done | 8265b81 | Check documented limit/retention property names against src in integration |
-| 3. Integration (feature/e7) | coordinator | feature/e7 | doing | - | Merge app-skeleton, build, docs vs src names, smoke on slim image, load baseline |
-| 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | todo | - | Open PR to main, watch CI |
+| 3. Integration (feature/e7) | coordinator | feature/e7 | done | 96f69bc | - |
+| 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | doing | - | Open PR, CI green -> merge + tag v0.1.0 (owner asked) |
 
 ## Resume protocol
 
