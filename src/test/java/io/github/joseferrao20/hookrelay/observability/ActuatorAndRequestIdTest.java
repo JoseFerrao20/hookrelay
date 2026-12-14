@@ -54,9 +54,7 @@ class ActuatorAndRequestIdTest {
         .contains("hookrelay_delivery_attempts_total")
         .contains("application=\"hookrelay\"")
         .contains("hookrelay_events_ingested_total")
-        // the Prometheus client library strips the reserved "_created" suffix of counter names, so
-        // hookrelay.deliveries.created is exposed as hookrelay_deliveries_total
-        .contains("hookrelay_deliveries_total")
+        .contains("hookrelay_fanout_deliveries_total")
         .contains("hookrelay_delivery_attempt_duration_seconds_bucket")
         .contains("hookrelay_deliveries_completed_total")
         .contains("hookrelay_delivery_latency_seconds_bucket")

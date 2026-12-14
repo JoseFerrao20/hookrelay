@@ -244,7 +244,7 @@ class MetricsIntegrationTest {
     double created = counter("hookrelay.events.ingested", "result", "created");
     double replayed = counter("hookrelay.events.ingested", "result", "replayed");
     double conflict = counter("hookrelay.events.ingested", "result", "conflict");
-    double deliveriesCreated = counter("hookrelay.deliveries.created");
+    double deliveriesCreated = counter("hookrelay.fanout.deliveries");
     String key = "metrics-" + UUID.randomUUID();
     CreateEventRequest request = new CreateEventRequest("a.b", json.readTree("{\"x\":1}"));
     CreateEventRequest other = new CreateEventRequest("a.b", json.readTree("{\"x\":2}"));
@@ -256,7 +256,7 @@ class MetricsIntegrationTest {
     assertThat(counter("hookrelay.events.ingested", "result", "created")).isEqualTo(created + 1);
     assertThat(counter("hookrelay.events.ingested", "result", "replayed")).isEqualTo(replayed + 1);
     assertThat(counter("hookrelay.events.ingested", "result", "conflict")).isEqualTo(conflict + 1);
-    assertThat(counter("hookrelay.deliveries.created")).isEqualTo(deliveriesCreated + 1);
+    assertThat(counter("hookrelay.fanout.deliveries")).isEqualTo(deliveriesCreated + 1);
     await().atMost(Duration.ofSeconds(20)).until(() -> !wm.getAllServeEvents().isEmpty());
   }
 }

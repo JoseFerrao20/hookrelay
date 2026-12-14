@@ -73,7 +73,7 @@ public class HookrelayMetrics {
                 Duration.ofHours(1),
                 Duration.ofHours(4))
             .register(registry);
-    this.deliveriesCreated = Counter.builder("hookrelay.deliveries.created").register(registry);
+    this.deliveriesCreated = Counter.builder("hookrelay.fanout.deliveries").register(registry);
     this.pollerPublished = Counter.builder("hookrelay.poller.published").register(registry);
     this.pollerFailures = Counter.builder("hookrelay.poller.failures").register(registry);
   }
