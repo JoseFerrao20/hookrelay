@@ -37,7 +37,8 @@ class WebhookSenderTest {
             Duration.ofSeconds(30),
             Duration.ofSeconds(1),
             Duration.ofSeconds(1),
-            1);
+            1,
+            20);
     SsrfGuard guard = new SsrfGuard(true, Set.of(), InetAddress::getAllByName);
     return new WebhookSender(
         new DispatchConfig().webhookRestClient(props, guard), Clock.systemUTC());

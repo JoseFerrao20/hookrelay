@@ -1,6 +1,9 @@
 package io.github.joseferrao20.hookrelay.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.joseferrao20.hookrelay.limits.ApiRateLimiter;
+import io.github.joseferrao20.hookrelay.limits.RateLimitFilter;
+import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +30,12 @@ public class SecurityConfig {
 
   @Bean
   SecurityFilterChain apiSecurityFilterChain(
-      HttpSecurity http, SecurityProperties props, ObjectMapper mapper) throws Exception {
+      HttpSecurity http,
+      SecurityProperties props,
+      ObjectMapper mapper,
+      ApiRateLimiter limiter,
+      HookrelayMetrics metrics)
+      throws Exception {
     ApiKeyAuthFilter filter = new ApiKeyAuthFilter(new ApiKeyAuthenticator(props.keyEntries()));
     http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -47,7 +55,8 @@ public class SecurityConfig {
             e ->
                 e.authenticationEntryPoint(new ProblemAuthenticationEntryPoint(mapper))
                     .accessDeniedHandler(new ProblemAccessDeniedHandler(mapper)))
-        .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
+        .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
+        .addFilterAfter(new RateLimitFilter(limiter, metrics, mapper), ApiKeyAuthFilter.class);
     return http.build();
   }
 }

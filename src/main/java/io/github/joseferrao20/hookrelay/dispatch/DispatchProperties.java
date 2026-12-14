@@ -16,4 +16,5 @@ public record DispatchProperties(
     @DefaultValue("60s") @NotNull Duration lease,
     @DefaultValue("5s") @NotNull Duration connectTimeout,
     @DefaultValue("10s") @NotNull Duration requestTimeout,
-    @DefaultValue("4") @Min(1) int consumers) {}
+    @DefaultValue("4") @Min(1) int consumers,
+    @DefaultValue("20") @Min(1) int perEndpointBatch) {}

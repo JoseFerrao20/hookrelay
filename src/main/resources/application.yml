@@ -1,6 +1,14 @@
 server:
   port: ${SERVER_PORT:8080}
+  shutdown: graceful
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 30s
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   application:
@@ -39,7 +47,8 @@ management:
     health:
       probes:
         enabled: true
-      show-details: always
+      show-details: when-authorized
+      roles: ADMIN
   metrics:
     tags:
       application: hookrelay

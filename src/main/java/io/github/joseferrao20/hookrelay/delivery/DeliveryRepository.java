@@ -36,8 +36,10 @@ public interface DeliveryRepository
   int requeue(@Param("id") UUID id, @Param("now") Instant now);
 
   /**
-   * Locks up to {@code limit} due deliveries (SKIP LOCKED), leases them and bumps their version, in
-   * one statement. Returns rows of {@code [id, newVersion]}.
+   * Leases up to {@code limit} due deliveries, at most {@code perEndpoint} per endpoint, in one
+   * statement. PostgreSQL rejects FOR UPDATE together with window functions, so the inner query
+   * ranks the due rows per endpoint without locking and the middle query re-checks the due
+   * conditions while locking them (SKIP LOCKED). Returns rows of {@code [id, newVersion]}.
    */
   @Query(
       value =
@@ -46,10 +48,19 @@ public interface DeliveryRepository
                  updated_at = :now
            WHERE id IN (
                  SELECT id FROM deliveries
-                  WHERE status IN ('PENDING', 'FAILED') AND next_attempt_at <= :now
+                  WHERE id IN (
+                        SELECT id FROM (
+                              SELECT id, next_attempt_at,
+                                     ROW_NUMBER() OVER (
+                                         PARTITION BY endpoint_id ORDER BY next_attempt_at) AS rn
+                                FROM deliveries
+                               WHERE status IN ('PENDING', 'FAILED') AND next_attempt_at <= :now
+                                 AND (locked_until IS NULL OR locked_until < :now)) ranked
+                         WHERE rn <= :perEndpoint
+                         ORDER BY next_attempt_at
+                         LIMIT :limit)
+                    AND status IN ('PENDING', 'FAILED') AND next_attempt_at <= :now
                     AND (locked_until IS NULL OR locked_until < :now)
-                  ORDER BY next_attempt_at
-                  LIMIT :limit
                     FOR UPDATE SKIP LOCKED)
           RETURNING id, version
           """,
@@ -57,7 +68,8 @@ public interface DeliveryRepository
   List<Object[]> leaseDue(
       @Param("now") Instant now,
       @Param("lockedUntil") Instant lockedUntil,
-      @Param("limit") int limit);
+      @Param("limit") int limit,
+      @Param("perEndpoint") int perEndpoint);
 
   /** Claims a delivery for one attempt. Returns {@code [attemptCount, newVersion]} or empty. */
   @Query(
