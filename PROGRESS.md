@@ -64,7 +64,7 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 3. Integration (feature/e4) | coordinator | feature/e4 | done | 4518231 | - |
 | 4. PR "E4 — Signing & security" | coordinator | feature/e4 | done | ea490b7 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/16 (CI green: build + smoke) |
 
-## E5 — Observability
+## E5 — Observability (PR https://github.com/JoseFerrao20/hookrelay/pull/21, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -77,6 +77,18 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 4. PR "E5 — Observability" | coordinator | feature/e5 | done | 83906e6 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/21 (CI green: build + smoke + observability-config) |
 
 Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 springdoc 3, #13/#17 Gradle 9, #3 Temurin 25 conflict with the contract; #14 spotless and #2/#4/#5/#7 GitHub Actions look safe.
+
+## E6 — Admin & replay
+
+| Task | Owner | Branch | Status | Last commit | Next action |
+|------|-------|--------|--------|-------------|-------------|
+| 0. Merge E5 (PR #21) | coordinator | main | done | a2a6735 | - |
+| 1. E6 contract (docs/contracts/E6.md) | coordinator | main | doing | - | Write retry/replay semantics, admin role, audit, DLQ ops, V5, tests, ownership |
+| 2a. Retry, replay, recovery, admin role, audit, DLQ ops | app-skeleton | e6/app-skeleton | todo | - | Launch after contract is on main |
+| 2b. Sink control route, admin key env, E6 smoke | local-infra | e6/local-infra | todo | - | Launch after contract is on main |
+| 2c. ADR-007, README admin section, runbook updates | ci-docs | e6/ci-docs | todo | - | Launch after contract is on main |
+| 3. Integration (feature/e6) | coordinator | feature/e6 | todo | - | Merge 2a-2c, verify build, smoke |
+| 4. PR "E6 — Admin & replay" | coordinator | feature/e6 | todo | - | Open PR to main, watch CI |
 
 ## Resume protocol
 
