@@ -117,3 +117,20 @@ Branch: e5/local-infra
 ### Problems
 - `alerts.yml` is owned by ci-docs; until merged, the prometheus bind mount points to a missing file. Verified with a placeholder alerts file outside the repo via a temporary override.
 - App metrics not on this branch: dashboards and series checks not exercised against real series.
+
+## E6
+
+Branch: e6/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| `webhook-sink.py` `/control/<key>` + `/switch/<key>` | done (verified directly) | see git log | - |
+| compose + `.env.example`: named dev key `dev:`, `HOOKRELAY_SECURITY_ADMIN_API_KEYS` (`admin:`), `HOOKRELAY_ADMIN_API_KEY` | done (compose config ok, all profiles) | see git log | - |
+| smoke-test.sh steps 17-19 (retry, replay, admin/audit/dlq); cleanup is now step 20 | done (steps 17-19 validated vs a throwaway mock API) | see git log | coordinator runs `make up-all && make smoke` against the real app |
+
+### Decisions
+- `prometheus.yml` unchanged: the bearer is the key part, which stays the same.
+- Control POSTs are not recorded in `/received`; invalid bodies answer 400.
+
+### Problems
+- E6 API not on this branch: new smoke steps only exercised against a mock.
