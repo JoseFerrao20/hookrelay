@@ -73,8 +73,8 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 2a. Metrics, sampler, structured logs, request id, tracing | app-skeleton | e5/app-skeleton | done | 7e8562b | - (deviation: _created suffix, fix in integration) |
 | 2b. Observability compose profile, Prometheus/Grafana/Jaeger, smoke | local-infra | e5/local-infra | done | 493a0a6 | Run smoke + up-obs + obs-check against real app in integration |
 | 2c. Alert rules, runbooks, ADR-006, README, CI promtool | ci-docs | e5/ci-docs | done | c0ceb37 | Validate promtool config against real prometheus.yml in integration |
-| 3. Integration (feature/e5) | coordinator | feature/e5 | doing | - | Merge 2a-2c, rename deliveries.created meter, verify build/smoke/obs |
-| 4. PR "E5 — Observability" | coordinator | feature/e5 | todo | - | Open PR to main, watch CI |
+| 3. Integration (feature/e5) | coordinator | feature/e5 | done | aa93fdd | - |
+| 4. PR "E5 — Observability" | coordinator | feature/e5 | doing | - | Open PR to main, watch CI |
 
 Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 springdoc 3, #13/#17 Gradle 9, #3 Temurin 25 conflict with the contract; #14 spotless and #2/#4/#5/#7 GitHub Actions look safe.
 
