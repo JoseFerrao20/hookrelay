@@ -34,6 +34,6 @@ check "Prometheus loaded the 'hookrelay' rule group" "$PROMETHEUS_URL/api/v1/rul
   '.data.groups | any(.name == "hookrelay")'
 check "Grafana has dashboard 'hookrelay-overview'" "$GRAFANA_URL/api/dashboards/uid/hookrelay-overview" \
   '.dashboard.uid == "hookrelay-overview"'
-check "Jaeger lists service 'hookrelay'" "$JAEGER_URL/api/services" \
-  '.data | index("hookrelay") != null'
+check "Jaeger lists service 'hookrelay'" "$JAEGER_URL/api/v3/services" \
+  '.services | index("hookrelay") != null'
 echo "OBSERVABILITY CHECK PASSED"
