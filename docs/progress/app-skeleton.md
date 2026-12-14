@@ -165,3 +165,21 @@ Branch: e6/app-skeleton
 
 ### Problems
 - The shared Docker daemon stopped mid-run; restarted detached (`setsid nohup dockerd`). `./gradlew build` green afterwards.
+
+## E7
+
+Branch: e7/app-skeleton
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Progress section | done | see git log | - |
+| Version + buildInfo + shutdown + health details | todo | - | implement |
+| Body size limit | todo | - | implement |
+| API rate limit | todo | - | implement |
+| Fairness lease query | todo | - | implement |
+| RetentionJob | todo | - | implement |
+| Tests | todo | - | implement |
+
+### Decisions
+
+### Problems
