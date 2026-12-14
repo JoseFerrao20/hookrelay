@@ -52,7 +52,7 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 3. Integration (feature/e3) | coordinator | feature/e3 | done | 85c0113 | - |
 | 4. PR "E3 — Retries, backoff & DLQ" | coordinator | feature/e3 | done | 15a4a29 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/11 (CI green: build + smoke) |
 
-## E4 — Signing & security
+## E4 — Signing & security (PR https://github.com/JoseFerrao20/hookrelay/pull/16, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -64,7 +64,19 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 3. Integration (feature/e4) | coordinator | feature/e4 | done | 4518231 | - |
 | 4. PR "E4 — Signing & security" | coordinator | feature/e4 | done | ea490b7 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/16 (CI green: build + smoke) |
 
-Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 springdoc 3, #13 Gradle 9, #3 Temurin 25 conflict with the contract (Boot 3.x / Java 21); #14 spotless and #2/#4/#5/#7 GitHub Actions look safe.
+## E5 — Observability
+
+| Task | Owner | Branch | Status | Last commit | Next action |
+|------|-------|--------|--------|-------------|-------------|
+| 0. Merge E4 (PR #16) | coordinator | main | done | a257abd | - |
+| 1. E5 contract (docs/contracts/E5.md) | coordinator | main | doing | - | Write metrics catalogue, logging, tracing, local stack, alerts, ownership |
+| 2a. Metrics, sampler, structured logs, request id, tracing | app-skeleton | e5/app-skeleton | todo | - | Launch after contract is on main |
+| 2b. Observability compose profile, Prometheus/Grafana/Jaeger, smoke | local-infra | e5/local-infra | todo | - | Launch after contract is on main |
+| 2c. Alert rules, runbooks, ADR-006, README, CI promtool | ci-docs | e5/ci-docs | todo | - | Launch after contract is on main |
+| 3. Integration (feature/e5) | coordinator | feature/e5 | todo | - | Merge 2a-2c, verify build, smoke, dashboards, traces |
+| 4. PR "E5 — Observability" | coordinator | feature/e5 | todo | - | Open PR to main, watch CI |
+
+Open Dependabot PRs (owner decision, not touched): #15 Spring Boot 4, #12 springdoc 3, #13/#17 Gradle 9, #3 Temurin 25 conflict with the contract; #14 spotless and #2/#4/#5/#7 GitHub Actions look safe.
 
 ## Resume protocol
 
