@@ -2,6 +2,7 @@ package io.github.joseferrao20.hookrelay.delivery;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -13,6 +14,25 @@ public interface DeliveryRepository
     extends JpaRepository<Delivery, UUID>, JpaSpecificationExecutor<Delivery> {
 
   List<Delivery> findByEventIdOrderByCreatedAtAscIdAsc(UUID eventId);
+
+  /** The most recent delivery of an event to an endpoint, original or replay. */
+  Optional<Delivery> findFirstByEventIdAndEndpointIdOrderByCreatedAtDescIdDesc(
+      UUID eventId, UUID endpointId);
+
+  /**
+   * Puts a DEAD or FAILED delivery back to PENDING with a fresh retry budget. The version bump
+   * invalidates any in-flight message. Returns the rows updated (0 when the status changed).
+   */
+  @Modifying(clearAutomatically = true, flushAutomatically = true)
+  @Query(
+      value =
+          """
+          UPDATE deliveries SET status = 'PENDING', next_attempt_at = :now, locked_until = NULL,
+                 attempt_offset = attempt_count, version = version + 1, updated_at = :now
+           WHERE id = :id AND status IN ('DEAD', 'FAILED')
+          """,
+      nativeQuery = true)
+  int requeue(@Param("id") UUID id, @Param("now") Instant now);
 
   /**
    * Locks up to {@code limit} due deliveries (SKIP LOCKED), leases them and bumps their version, in

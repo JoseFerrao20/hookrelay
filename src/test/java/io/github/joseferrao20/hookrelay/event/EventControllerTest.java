@@ -30,6 +30,7 @@ class EventControllerTest {
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
   @MockitoBean EventService service;
+  @MockitoBean io.github.joseferrao20.hookrelay.admin.ReplayService replayService;
 
   private EventResponse sample(UUID id) throws Exception {
     return new EventResponse(

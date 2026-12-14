@@ -137,3 +137,31 @@ Branch: e5/app-skeleton
 
 ### Problems
 - None. `./gradlew build` green; live run against compose postgres/rabbitmq showed all series on `/actuator/prometheus` (401 without key, 200 with), ECS JSON logs, and `X-Request-Id` echoed.
+
+## E6
+
+Branch: e6/app-skeleton
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Progress section | done | see git log | - |
+| V5 + entities + RetryPolicy offset | done | see git log | - |
+| Named keys + admin role | done | see git log | - |
+| Audit model/service | done | see git log | - |
+| Retry, bulk retry, replay, recover | done | see git log | - |
+| DLQ admin | done | see git log | - |
+| Tests | done | see git log | - |
+
+### Decisions
+- Bulk retry, recover and DLQ use SQL/AMQP directly (NamedParameterJdbcTemplate with conditional clauses, avoiding untyped-null binds); one statement each.
+- Recover creates deliveries oldest event first (limit takes the oldest); bulk retry takes newest first.
+- Dry run reports `requeued`/`created` as 0.
+- `DeliveryResponse` gained `replayOf`. `WebhookSender.send` has an overload with `replayOf`; the old signature is kept.
+- Key parsing happens in the `SecurityProperties` constructor (fail at startup); error messages never contain keys.
+- Admin routes are protected by path (`/api/v1/admin/**` needs ROLE_ADMIN); anonymous still gets 401.
+- The `hookrelay.admin.operations` counter is incremented after commit of the audit row (immediately when no transaction).
+- DLQ `deadReason`/`firstDeathAt` come from the last `x-death` entry; `unknown` when absent.
+- Test config adds admin key `admin:test-admin-key-...`.
+
+### Problems
+- The shared Docker daemon stopped mid-run; restarted detached (`setsid nohup dockerd`). `./gradlew build` green afterwards.

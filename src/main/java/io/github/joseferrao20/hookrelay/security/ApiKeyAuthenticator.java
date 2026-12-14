@@ -4,27 +4,38 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
+import java.util.Optional;
 
 /** Checks API keys against SHA-256 digests; the plaintext keys are not kept in memory. */
 public class ApiKeyAuthenticator {
 
-  private final List<byte[]> digests;
+  /** Who a valid key belongs to. */
+  public record Principal(String name, boolean admin) {}
 
-  public ApiKeyAuthenticator(List<String> apiKeys) {
-    this.digests = apiKeys.stream().map(ApiKeyAuthenticator::sha256).toList();
+  private record Digest(byte[] digest, Principal principal) {}
+
+  private final List<Digest> digests;
+
+  public ApiKeyAuthenticator(List<ApiKeys.Entry> entries) {
+    this.digests =
+        entries.stream()
+            .map(e -> new Digest(sha256(e.key()), new Principal(e.name(), e.admin())))
+            .toList();
   }
 
   /** Constant-time per comparison; every configured key is always compared. */
-  public boolean isValid(String candidate) {
+  public Optional<Principal> authenticate(String candidate) {
     if (candidate == null || candidate.isEmpty()) {
-      return false;
+      return Optional.empty();
     }
     byte[] candidateDigest = sha256(candidate);
-    boolean match = false;
-    for (byte[] digest : digests) {
-      match |= MessageDigest.isEqual(digest, candidateDigest);
+    Principal match = null;
+    for (Digest d : digests) {
+      if (MessageDigest.isEqual(d.digest(), candidateDigest)) {
+        match = d.principal();
+      }
     }
-    return match;
+    return Optional.ofNullable(match);
   }
 
   private static byte[] sha256(String value) {

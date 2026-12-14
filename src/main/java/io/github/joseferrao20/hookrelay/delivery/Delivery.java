@@ -50,6 +50,12 @@ public class Delivery {
   @Column(name = "updated_at", nullable = false)
   private Instant updatedAt;
 
+  @Column(name = "replay_of")
+  private UUID replayOf;
+
+  @Column(name = "attempt_offset", nullable = false)
+  private int attemptOffset;
+
   @Version
   @Column(nullable = false)
   private long version;
@@ -65,6 +71,12 @@ public class Delivery {
     this.nextAttemptAt = now;
     this.createdAt = now;
     this.updatedAt = now;
+  }
+
+  /** A replay: a new delivery of an already known event; {@code replayOf} may be null. */
+  public Delivery(UUID eventId, UUID endpointId, UUID replayOf, Instant now) {
+    this(eventId, endpointId, now);
+    this.replayOf = replayOf;
   }
 
   public UUID getId() {
@@ -113,6 +125,14 @@ public class Delivery {
 
   public Instant getUpdatedAt() {
     return updatedAt;
+  }
+
+  public UUID getReplayOf() {
+    return replayOf;
+  }
+
+  public int getAttemptOffset() {
+    return attemptOffset;
   }
 
   public long getVersion() {
