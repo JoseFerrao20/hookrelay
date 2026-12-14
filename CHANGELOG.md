@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-14
+
+First release.
+
+### Added
+
+- Project foundations: Spring Boot 3 / Java 21 skeleton, Gradle Kotlin DSL build,
+  Flyway migrations, Docker Compose stack (PostgreSQL 16, RabbitMQ 3), CI with
+  Spotless, tests and a Docker image build, Dependabot and ADRs.
+- Endpoint management API: create, list, get, update and soft-delete endpoints
+  with per-endpoint event type subscriptions (including the `*` wildcard).
+- Event ingestion with transactional fan-out to subscribed endpoints and optional
+  `Idempotency-Key` support.
+- Delivery pipeline: a PostgreSQL poller with leases and `FOR UPDATE SKIP LOCKED`
+  publishes work to RabbitMQ, and workers send the HTTP request with version-based
+  claims (at-least-once delivery).
+- Retries with exponential backoff and jitter scheduled in PostgreSQL, `DEAD`
+  state after the attempt budget is spent or on `410 Gone`, and a RabbitMQ
+  dead-letter queue.
+- HMAC-SHA256 request signing (`Hookrelay-Signature`) with secret rotation and
+  dual signatures during the grace period.
+- Observability: Micrometer metrics for Prometheus, structured ECS logs with
+  request ids, optional OpenTelemetry tracing, a local Prometheus and Grafana
+  stack with dashboards, six alert rules and runbooks.
+- Admin and replay: retry and bulk retry of failed deliveries, event replay,
+  endpoint recovery, DLQ peek, redrive and purge, and an audit log, all behind a
+  separate admin API key role.
+- Per-API-key rate limiting (token bucket, `429` with `Retry-After`) and a request
+  body size limit (`413`).
+- Per-endpoint fairness in dispatch (`hookrelay.dispatch.per-endpoint-batch`).
+- Retention job that deletes old finished events, deliveries, attempts, audit
+  rows and soft-deleted endpoints in batches, guarded by an advisory lock.
+- k6 load test (`make loadtest`) with a report of ingest, attempts, latency and
+  backlog.
+- Release pipeline: a `vX.Y.Z` tag builds, tests and pushes the image to GHCR
+  with provenance and an SBOM, then creates a GitHub Release from this file.
+- Deployment guide with a production security checklist, and a rate limiting
+  runbook.
+
+### Changed
+
+- The container image is now a slim jlink-based runtime on Alpine.
+- Graceful shutdown with a 30 s timeout per phase.
+- Webhook `User-Agent` is `hookrelay/0.1.0`, and `/actuator/info` shows the build
+  version.
+
+### Security
+
+- API key authentication (bearer) with named keys; `ADMIN` role for admin routes.
+- Endpoint secrets are encrypted at rest with AES-256-GCM.
+- SSRF protection on endpoint URLs, re-checked at connection time against the
+  resolved addresses.
+- Health component details are visible to admin keys only.
+- CVE scan of the image in CI (Trivy, fixable CRITICAL findings fail the build).

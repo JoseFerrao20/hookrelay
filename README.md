@@ -568,15 +568,79 @@ Tests use Testcontainers and need a running Docker daemon. CI runs on every
 pull request and push to `main`. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org/).
 
+## Limits
+
+| Limit | Property / env var | Default |
+|-------|--------------------|---------|
+| API rate per key (tokens per second) | `hookrelay.limits.api.rate` / `HOOKRELAY_LIMITS_API_RATE` | `100` |
+| Burst (bucket size) | `hookrelay.limits.api.burst` / `HOOKRELAY_LIMITS_API_BURST` | `200` |
+| Rate limit on/off | `hookrelay.limits.api.enabled` / `HOOKRELAY_LIMITS_API_ENABLED` | `true` |
+| Max request body | `hookrelay.limits.max-body-bytes` / `HOOKRELAY_LIMITS_MAX_BODY_BYTES` | `262144` (256 KiB) |
+| Deliveries leased per endpoint per poll | `hookrelay.dispatch.per-endpoint-batch` / `HOOKRELAY_DISPATCH_PER_ENDPOINT_BATCH` | `20` |
+
+Authenticated `/api/v1/**` calls are limited per API key name with an in-memory
+token bucket. Over the limit the API answers `429` with `Retry-After`; a body
+over the size limit gets `413`. The rate limit is **per instance**, so several
+instances multiply it. The per-endpoint batch keeps one busy endpoint from
+starving the others (effectively that many sends per poll interval per
+endpoint, per instance). See the
+[RateLimiting runbook](docs/runbooks/RateLimiting.md) and
+[ADR 0008](docs/adr/0008-hardening-and-release.md).
+
+## Retention
+
+A background job deletes old data in batches, one instance at a time:
+
+| Data | Property / env var | Default |
+|------|--------------------|---------|
+| Finished events with their deliveries and attempts | `hookrelay.retention.events` / `HOOKRELAY_RETENTION_EVENTS` | `30d` |
+| Audit rows | `hookrelay.retention.audit` / `HOOKRELAY_RETENTION_AUDIT` | `365d` |
+| Job on/off | `hookrelay.retention.enabled` / `HOOKRELAY_RETENTION_ENABLED` | `true` |
+
+Events with a delivery still `PENDING` or `FAILED` are kept. Soft-deleted
+endpoints are purged once nothing references them. The idempotency window equals
+the events retention: after an event is deleted, its `Idempotency-Key` can be
+reused. Metric: `hookrelay_retention_deleted_total{type}`.
+
+## Deployment
+
+See the [deployment guide](docs/operations/deployment.md), including the
+production security checklist. Images are published to GHCR:
+
+```bash
+docker pull ghcr.io/joseferrao20/hookrelay:0.1.0
+```
+
+## Releases
+
+Versions follow [SemVer](https://semver.org/) (0.x until the API is stable).
+To cut a release:
+
+1. Set `version = "X.Y.Z"` in `build.gradle.kts`.
+2. Move the `[Unreleased]` entries in `CHANGELOG.md` to a `## [X.Y.Z] - <date>` section.
+3. Merge to `main`, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The release workflow checks the tag against `build.gradle.kts`, builds and tests,
+pushes `ghcr.io/joseferrao20/hookrelay:X.Y.Z` and `:latest` (with provenance and
+an SBOM), and creates a GitHub Release from the CHANGELOG section.
+
 ## Roadmap
 
-| Milestone | Scope |
-|-----------|-------|
-| E0 | Foundations: project skeleton, local infrastructure, CI, docs |
-| E1 | Endpoints and data model |
-| E2 | Delivery pipeline |
-| E3 | Retries, backoff and DLQ |
-| E4 | Signing and security |
-| E5 | Observability |
-| E6 (current) | Admin and replay |
-| E7 | Hardening and release |
+| Milestone | Scope | Status |
+|-----------|-------|--------|
+| E0 | Foundations: project skeleton, local infrastructure, CI, docs | done |
+| E1 | Endpoints and data model | done |
+| E2 | Delivery pipeline | done |
+| E3 | Retries, backoff and DLQ | done |
+| E4 | Signing and security | done |
+| E5 | Observability | done |
+| E6 | Admin and replay | done |
+| E7 | Hardening and release | done |
+
+## Future work
+
+- Multi-tenancy and a UI.
+- API keys managed in the database instead of configuration.
+- Encryption key rotation.
+- A shared (cluster-wide) rate limiter.
+- Helm chart or Kubernetes manifests.
