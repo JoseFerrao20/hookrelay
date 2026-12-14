@@ -8,6 +8,7 @@ import io.github.joseferrao20.hookrelay.common.Pagination;
 import io.github.joseferrao20.hookrelay.endpoint.Endpoint;
 import io.github.joseferrao20.hookrelay.endpoint.EndpointRepository;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
@@ -63,7 +64,12 @@ public class DeliveryService {
     }
     DeliveryStatus previous = delivery.getStatus();
     int attemptCount = delivery.getAttemptCount();
-    if (repository.requeue(id, clock.instant()) == 0) {
+    Instant now = clock.instant();
+    if (delivery.getLockedUntil() != null && delivery.getLockedUntil().isAfter(now)) {
+      throw new ConflictException(
+          "An attempt for this delivery is in progress; retry after it finishes");
+    }
+    if (repository.requeue(id, now) == 0) {
       throw new ConflictException("Delivery changed state concurrently; try again");
     }
     audit.record(

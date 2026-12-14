@@ -30,6 +30,7 @@ public interface DeliveryRepository
           UPDATE deliveries SET status = 'PENDING', next_attempt_at = :now, locked_until = NULL,
                  attempt_offset = attempt_count, version = version + 1, updated_at = :now
            WHERE id = :id AND status IN ('DEAD', 'FAILED')
+             AND (locked_until IS NULL OR locked_until < :now)
           """,
       nativeQuery = true)
   int requeue(@Param("id") UUID id, @Param("now") Instant now);

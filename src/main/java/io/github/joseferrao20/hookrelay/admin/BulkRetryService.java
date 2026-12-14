@@ -36,7 +36,9 @@ public class BulkRetryService {
             .addValue("now", ReplayService.utc(now))
             .addValue("limit", request.limitOrDefault());
     StringBuilder where =
-        new StringBuilder("d.status = :status AND e.enabled AND e.deleted_at IS NULL");
+        new StringBuilder(
+            "d.status = :status AND e.enabled AND e.deleted_at IS NULL"
+                + " AND (d.locked_until IS NULL OR d.locked_until < :now)");
     if (request.endpointId() != null) {
       where.append(" AND d.endpoint_id = :endpointId");
       params.addValue("endpointId", request.endpointId());

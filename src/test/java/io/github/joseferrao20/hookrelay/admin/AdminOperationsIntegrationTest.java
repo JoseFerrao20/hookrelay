@@ -78,6 +78,39 @@ class AdminOperationsIntegrationTest extends AdminTestBase {
   }
 
   @Test
+  void retryOfAFailedDeliveryWithAnAttemptInFlightConflicts() throws Exception {
+    Endpoint ep = endpoint("http://localhost:1/x", true);
+    UUID id = delivery(event("a.b", T0), ep, "FAILED", 2, T0);
+    jdbc.update(
+        "UPDATE deliveries SET locked_until = now() + interval '1 minute' WHERE id = ?", id);
+    long version =
+        jdbc.queryForObject("SELECT version FROM deliveries WHERE id = ?", Long.class, id);
+
+    mvc.perform(postEmpty("/api/v1/deliveries/" + id + "/retry")).andExpect(status().isConflict());
+
+    assertThat(statusOf(id)).isEqualTo("FAILED");
+    assertThat(jdbc.queryForObject("SELECT version FROM deliveries WHERE id = ?", Long.class, id))
+        .isEqualTo(version);
+    assertThat(auditCount("delivery.retry")).isZero();
+  }
+
+  @Test
+  void bulkRetrySkipsFailedDeliveriesWithAnAttemptInFlight() throws Exception {
+    Endpoint ep = endpoint("http://localhost:1/x", true);
+    UUID idle = delivery(event("a.b", T0), ep, "FAILED", 1, T0);
+    UUID inFlight = delivery(event("a.b", T0), ep, "FAILED", 1, T0);
+    jdbc.update(
+        "UPDATE deliveries SET locked_until = now() + interval '1 minute' WHERE id = ?", inFlight);
+
+    mvc.perform(admin(postJson("/api/v1/admin/deliveries/retry", "{\"status\":\"FAILED\"}")))
+        .andExpect(status().isAccepted())
+        .andExpect(jsonPath("$.requeued").value(1));
+
+    assertThat(statusOf(idle)).isEqualTo("PENDING");
+    assertThat(statusOf(inFlight)).isEqualTo("FAILED");
+  }
+
+  @Test
   void retryConflictsAndNotFound() throws Exception {
     Endpoint ep = endpoint("http://localhost:1/x", true);
     Event ev = event("a.b", T0);
