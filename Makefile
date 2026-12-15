@@ -1,4 +1,4 @@
-.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs
+.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs image-check
 
 run:
 	./gradlew bootRun
@@ -60,3 +60,8 @@ loadtest:
 	docker compose --profile app --profile sink up -d --wait
 	rc=0; docker compose --profile loadtest run --rm k6 || rc=$$?; \
 	./loadtest/report.sh; exit $$rc
+
+# Checks hookrelay:local (or $IMAGE): size <= 200 MB, JRE modules, and readiness UP
+# against the compose postgres and rabbitmq (run `make up` and build the image first).
+image-check:
+	./scripts/image-check.sh
