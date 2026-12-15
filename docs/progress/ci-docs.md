@@ -142,11 +142,12 @@ Branch: e8/ci-docs
 
 | Task | Status (todo/doing/done) | Last commit | Next action |
 |------|--------------------------|-------------|-------------|
-| .trivyignore, ADR-008 addendum, ADR-009, ADR-001 line | doing | - | write them |
-| dependabot, README, CHANGELOG, operations docs | todo | - | edit |
+| .trivyignore, ADR-008 addendum, ADR-009, ADR-001 line | done | see git log | - |
+| dependabot, README, CHANGELOG, operations docs | done | see git log | - |
 
 ### Decisions
-- none yet
+- Operations docs and runbooks have no Boot, Tomcat or Jackson version mentions; unchanged.
+- ADR-009 dated 2026-12-15.
 
 ### Problems
 - none

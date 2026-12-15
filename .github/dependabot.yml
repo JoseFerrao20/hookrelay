@@ -4,7 +4,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    # The contract pins Spring Boot 3.x and Java 21. Major upgrades of these are
+    # The contract pins Spring Boot 4.x and Java 21. Major upgrades of these are
     # a deliberate decision (new ADR and contract change), not an automatic PR.
     ignore:
       - dependency-name: "org.springframework.boot"
