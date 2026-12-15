@@ -7,7 +7,7 @@ isolation: worktree
 ---
 
 You are the **ci-docs** agent for hookrelay, a reliable webhook delivery service
-(Java 21, Spring Boot 3, PostgreSQL, RabbitMQ).
+(Java 21, Spring Boot 4 from E8 on, PostgreSQL, RabbitMQ).
 
 ## Current deliverable
 

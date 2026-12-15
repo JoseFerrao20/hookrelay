@@ -103,6 +103,18 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | done | f6182fd | Merged on green CI (build, smoke, observability-config, image-scan) |
 | 5. Tag v0.1.0 + release | owner + coordinator | main | done | 58cce07 | Released: https://github.com/JoseFerrao20/hookrelay/releases/tag/v0.1.0 (owner published via GitHub UI; release.yml green, ghcr.io/joseferrao20/hookrelay:0.1.0 + latest, digest sha256:58dacc2d…) |
 
+## E8 — Spring Boot 4 migration
+
+| Task | Owner | Branch | Status | Last commit | Next action |
+|------|-------|--------|--------|-------------|-------------|
+| 0. Dependabot PRs merged (owner request) | coordinator | main | done | 84b34e7 | - |
+| 1. E8 contract (docs/contracts/E8.md) | coordinator | main | done | (this commit) | - |
+| 2a. Boot 4.2.0 build, Jackson 3, Security 7, Testcontainers 2, wire-format tests | app-skeleton | e8/app-skeleton | todo | - | Launch agent |
+| 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | todo | - | Launch agent |
+| 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | todo | - | Launch agent |
+| 3. Integration (feature/e8) | coordinator | feature/e8 | todo | - | After 2a-2c: build, smoke, image-check, loadtest vs E7 baseline |
+| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | todo | - | - |
+
 ## Resume protocol
 
 1. Read this file and `docs/progress/*.md`.
