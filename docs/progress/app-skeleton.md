@@ -192,3 +192,19 @@ Branch: e7/app-skeleton
 
 ### Problems
 - `./gradlew build` green (all E1-E7 tests). `@WebMvcTest` slices import `SliceSupportConfiguration` (limits beans, metrics, clock).
+
+## E8
+
+Branch: e8/app-skeleton
+
+| Task | Status | Last commit | Next action |
+|------|--------|-------------|-------------|
+| Progress section | done | see git log | - |
+| Build (Boot 4.2.0) | doing | - | bump plugin, starters |
+| Jackson 3 + AMQP | todo | - | - |
+| Package moves, tests | todo | - | - |
+| Wire-format tests | todo | - | - |
+
+### Decisions
+
+### Problems
