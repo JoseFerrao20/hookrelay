@@ -109,10 +109,10 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 |------|-------|--------|--------|-------------|-------------|
 | 0. Dependabot PRs merged (owner request) | coordinator | main | done | 84b34e7 | - |
 | 1. E8 contract (docs/contracts/E8.md) | coordinator | main | done | b1fb7d2 | - |
-| 2a. Boot 4.2.0 build, Jackson 3, Security 7, Testcontainers 2, wire-format tests | app-skeleton | e8/app-skeleton | doing | - | Agent running |
+| 2a. Boot 4.2.0 build, Jackson 3, Security 7, Testcontainers 2, wire-format tests | app-skeleton | e8/app-skeleton | done | 27dcdb3 | - (no expected test value changed; 413 title and ProblemDetail type restored in code) |
 | 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | done | 4976c37 | Verify image-check against the Boot 4 image in integration (Boot 3: 148 MB, 26 modules) |
 | 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | done | 1bda670 | - (image-scan with empty .trivyignore checked in integration) |
-| 3. Integration (feature/e8) | coordinator | feature/e8 | todo | - | After 2a-2c: build, smoke, image-check, loadtest vs E7 baseline |
+| 3. Integration (feature/e8) | coordinator | feature/e8 | doing | - | After 2a-2c: build, smoke, image-check, loadtest vs E7 baseline |
 | 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | todo | - | - |
 
 ## Resume protocol
