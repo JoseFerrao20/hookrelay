@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   springdoc-openapi 3.3.0). Behaviour is unchanged: API, webhooks, database,
   RabbitMQ messages, configuration and metrics stay the same. See ADR-009.
 
+### Fixed
+
+- Validation `errors` entries are always written as `field`, `message`; the key
+  order used to change from one application start to the next.
+
 ### Security
 
 - Fixed CVE-2026-47884 and CVE-2026-47890 (spring-webmvc) through Spring Framework 7.
