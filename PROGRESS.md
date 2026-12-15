@@ -113,7 +113,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | done | 4976c37 | - (Boot 4 image verified in integration: 153 MB, same 26 modules) |
 | 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | done | 1bda670 | - (image-scan with empty .trivyignore checked in integration) |
 | 3. Integration (feature/e8) | coordinator | feature/e8 | done | 38e8dda | - (fixed: problem detail instance, surrogate escaping, field error order; see E8.md §8) |
-| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | doing | 38e8dda | Wait for CI (image-scan with empty .trivyignore), then owner review of https://github.com/JoseFerrao20/hookrelay/pull/25 |
+| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | done | 38e8dda | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/25 (CI green: build, smoke, observability-config, image-scan with empty .trivyignore) |
 
 ## Resume protocol
 
