@@ -3,6 +3,7 @@ package io.github.joseferrao20.hookrelay.event;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.joseferrao20.hookrelay.delivery.DeliveryStatus;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -75,6 +76,20 @@ class EventWireFormatTest {
                   .isEqualTo(
                       "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,"
                           + "\"detail\":\"Endpoint not found\"}");
+            });
+  }
+
+  @Test
+  void charactersOutsideTheBmpAreEscapedAsBeforeJackson3() {
+    new ApplicationContextRunner()
+        .withInitializer(new ConfigDataApplicationContextInitializer())
+        .withConfiguration(AutoConfigurations.of(JacksonAutoConfiguration.class))
+        .run(
+            ctx -> {
+              JsonMapper mapper = ctx.getBean(JsonMapper.class);
+              var node = mapper.readTree("{\"uni\":\"a\u00e7\u00e3o \u20ac \ud83d\ude00 <&>\"}");
+              assertThat(new String(mapper.writeValueAsBytes(node), StandardCharsets.UTF_8))
+                  .isEqualTo("{\"uni\":\"a\u00e7\u00e3o \u20ac \\uD83D\\uDE00 <&>\"}");
             });
   }
 }
