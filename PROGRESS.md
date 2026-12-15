@@ -76,7 +76,7 @@ they write their status to `docs/progress/<agent-name>.md`.
 | 3. Integration (feature/e5) | coordinator | feature/e5 | done | aa93fdd | - |
 | 4. PR "E5 — Observability" | coordinator | feature/e5 | done | 83906e6 | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/21 (CI green: build + smoke + observability-config) |
 
-Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) closed at the owner's request on 2026-12-14. Still open for the owner: #14, #18, #19, #20 and #2/#4/#5/#7 (look safe once CI is green).
+Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) closed at the owner's request on 2026-12-14. Reviewed and squash-merged at the owner's request on 2026-12-15, in order: #20 (Gradle wrapper 8.14.9), #14 (Spotless 8.12.0), #19 (springdoc 2.10.1), #5 (checkout v7), #4 (setup-java v6, after a Dependabot rebase), #2 (upload-artifact v7), #18 (gradle/actions v5). #7 was closed by Dependabot as superseded by #18. No Dependabot PRs remain open.
 
 ## E6 — Admin & replay (PR https://github.com/JoseFerrao20/hookrelay/pull/22, merged)
 
