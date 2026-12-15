@@ -58,4 +58,23 @@ class EventWireFormatTest {
                           + "\"status\":\"PENDING\"}]}");
             });
   }
+
+  @Test
+  void problemDetailSerialisesInTheSpecOrder() {
+    new ApplicationContextRunner()
+        .withInitializer(new ConfigDataApplicationContextInitializer())
+        .withConfiguration(AutoConfigurations.of(JacksonAutoConfiguration.class))
+        .withUserConfiguration(
+            io.github.joseferrao20.hookrelay.common.ProblemDetailJsonConfig.class)
+        .run(
+            ctx -> {
+              var problem =
+                  org.springframework.http.ProblemDetail.forStatusAndDetail(
+                      org.springframework.http.HttpStatus.NOT_FOUND, "Endpoint not found");
+              assertThat(ctx.getBean(JsonMapper.class).writeValueAsString(problem))
+                  .isEqualTo(
+                      "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,"
+                          + "\"detail\":\"Endpoint not found\"}");
+            });
+  }
 }
