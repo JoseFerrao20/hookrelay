@@ -7,7 +7,7 @@ signing and a dead-letter queue, so receivers never silently miss an event.
 Stack: Java 21, Spring Boot 3, PostgreSQL, RabbitMQ. See
 [ADR 0001](docs/adr/0001-stack.md).
 
-## Planned architecture
+## Architecture
 
 1. A REST API accepts events and manages endpoints and subscriptions.
 2. Events and delivery attempts are stored durably in PostgreSQL.
