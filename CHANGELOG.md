@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded to Spring Boot 4.2.0 and its library generation (Spring Framework 7,
+  Spring Security 7, Hibernate 7, Jackson 3, Tomcat 11, Testcontainers 2,
+  springdoc-openapi 3.3.0). Behaviour is unchanged: API, webhooks, database,
+  RabbitMQ messages, configuration and metrics stay the same. See ADR-009.
+
+### Security
+
+- Fixed CVE-2026-47884 and CVE-2026-47890 (spring-webmvc) through Spring Framework 7.
+- Removed the Tomcat version override; Tomcat is now managed by Spring Boot.
+- `.trivyignore` has no accepted vulnerabilities any more.
+
 ## [0.1.0] - 2026-12-14
 
 First release.

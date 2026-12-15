@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Spring Boot version updated by ADR-009.
 
 ## Date
 
@@ -18,7 +18,7 @@ infrastructure, and familiar to the maintainer.
 
 ## Decision
 
-- **Language/framework:** Java 21 (Temurin) with Spring Boot 3.x.
+- **Language/framework:** Java 21 (Temurin) with Spring Boot 4.x (see ADR-009).
 - **Database:** PostgreSQL 16 for endpoints, events and delivery attempts, with
   Flyway migrations.
 - **Broker:** RabbitMQ 3 for the delivery pipeline, retry queues and the DLQ.
