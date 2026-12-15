@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.dispatch;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.security.SsrfDnsResolver;
 import io.github.joseferrao20.hookrelay.security.SsrfGuard;
 import org.apache.hc.client5.http.config.ConnectionConfig;
@@ -18,7 +17,7 @@ import org.springframework.amqp.core.Declarables;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -27,6 +26,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableScheduling
@@ -82,8 +82,8 @@ public class DispatchConfig {
   }
 
   @Bean
-  MessageConverter messageConverter(ObjectMapper objectMapper) {
-    return new Jackson2JsonMessageConverter(objectMapper);
+  MessageConverter messageConverter(JsonMapper jsonMapper) {
+    return new JacksonJsonMessageConverter(jsonMapper);
   }
 
   /**

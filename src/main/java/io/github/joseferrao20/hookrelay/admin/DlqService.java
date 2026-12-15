@@ -1,7 +1,5 @@
 package io.github.joseferrao20.hookrelay.admin;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.GetResponse;
 import io.github.joseferrao20.hookrelay.audit.AuditService;
 import io.github.joseferrao20.hookrelay.dispatch.DispatchConfig;
@@ -15,6 +13,9 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Peek, redrive and purge of the delivery DLQ. These operations are not transactional with the
@@ -150,7 +151,7 @@ public class DlqService {
       if (node != null && node.hasNonNull("version")) {
         version = node.get("version").asLong();
       }
-    } catch (IOException | IllegalArgumentException e) {
+    } catch (JacksonException | IllegalArgumentException e) {
       // poison message: the ids stay null and the preview shows what arrived
     }
     String reason = "unknown";

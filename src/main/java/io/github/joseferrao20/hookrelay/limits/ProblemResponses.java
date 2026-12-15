@@ -1,11 +1,11 @@
 package io.github.joseferrao20.hookrelay.limits;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import tools.jackson.databind.ObjectMapper;
 
 /** Writes a Problem Details body straight to the servlet response (used by filters). */
 final class ProblemResponses {

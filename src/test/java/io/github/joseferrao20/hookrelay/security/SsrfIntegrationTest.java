@@ -30,8 +30,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -64,7 +64,7 @@ class SsrfIntegrationTest {
   @Autowired EventRepository events;
   @Autowired EndpointRepository endpoints;
   @Autowired SecretCipher cipher;
-  @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
+  @Autowired tools.jackson.databind.ObjectMapper json;
 
   @BeforeEach
   void clean() {

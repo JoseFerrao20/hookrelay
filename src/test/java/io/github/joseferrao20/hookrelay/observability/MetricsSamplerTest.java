@@ -3,7 +3,6 @@ package io.github.joseferrao20.hookrelay.observability;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.TestcontainersConfiguration;
 import io.github.joseferrao20.hookrelay.common.SecretCipher;
 import io.github.joseferrao20.hookrelay.delivery.Delivery;
@@ -27,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(

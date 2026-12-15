@@ -1,9 +1,9 @@
 package io.github.joseferrao20.hookrelay.event;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
 
 public record EventResponse(
     UUID id,

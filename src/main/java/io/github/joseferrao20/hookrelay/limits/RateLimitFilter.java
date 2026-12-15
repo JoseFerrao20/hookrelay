@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.limits;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -12,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Applies the per-key rate limit to authenticated {@code /api/v1/**} requests. It runs after API
