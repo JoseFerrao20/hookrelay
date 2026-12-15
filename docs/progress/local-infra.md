@@ -159,3 +159,17 @@ Branch: e7/local-infra
 ### Problems
 - In-container Gradle fails here (TLS interception of Maven Central), so the build stage was validated with a temporary Dockerfile + context outside the repo that copies a host-built `hookrelay.jar` and is otherwise identical.
 - k6 teardown deletes endpoints right after the run, so deliveries still queued are completed as `dead`/skipped (reflected in the report on the E6 run); the latency numbers are therefore best read from a run long enough to drain, or by raising DURATION.
+
+## E8
+
+Branch: e8/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Review Dockerfile jlink module list for Boot 4 | doing | - | review after image-check exists |
+| `scripts/image-check.sh` + `make image-check` | todo | - | write script |
+| Verify on Boot 3 main image | todo | - | build and run image-check |
+| Verify on Boot 4 (e8/app-skeleton) | todo | - | origin/e8/app-skeleton not pushed yet |
+
+### Decisions
+### Problems
