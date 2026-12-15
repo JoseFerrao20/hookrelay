@@ -2,7 +2,6 @@ package io.github.joseferrao20.hookrelay.common;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -37,8 +36,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   ProblemDetail handleFieldValidation(FieldValidationException ex) {
     ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request validation failed.");
-    problem.setProperty(
-        "errors", List.of(Map.of("field", ex.getField(), "message", ex.getMessage())));
+    problem.setProperty("errors", List.of(new FieldErrorBody(ex.getField(), ex.getMessage())));
     return problem;
   }
 
@@ -57,7 +55,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       WebRequest request) {
     ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request validation failed.");
-    List<Map<String, String>> errors = new ArrayList<>();
+    List<FieldErrorBody> errors = new ArrayList<>();
     ex.getParameterValidationResults()
         .forEach(
             result -> {
@@ -74,7 +72,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                             error.getDefaultMessage() == null
                                 ? "invalid"
                                 : error.getDefaultMessage();
-                        errors.add(Map.of("field", field, "message", message));
+                        errors.add(new FieldErrorBody(field, message));
                       });
             });
     problem.setProperty("errors", errors);
@@ -89,17 +87,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       WebRequest request) {
     ProblemDetail problem =
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request validation failed.");
-    List<Map<String, String>> errors =
+    List<FieldErrorBody> errors =
         ex.getBindingResult().getFieldErrors().stream()
             .map(
                 e ->
-                    Map.of(
-                        "field",
+                    new FieldErrorBody(
                         e.getField(),
-                        "message",
                         e.getDefaultMessage() == null ? "invalid" : e.getDefaultMessage()))
             .toList();
     problem.setProperty("errors", errors);
     return handleExceptionInternal(ex, problem, headers, status, request);
   }
+
+  /**
+   * One entry of the {@code errors} array. A record keeps the JSON order {@code field, message}
+   * stable; the {@code Map.of} used before iterated in a different order on each JVM start.
+   */
+  record FieldErrorBody(String field, String message) {}
 }
