@@ -16,6 +16,11 @@ final class ProblemResponses {
       ObjectMapper mapper, HttpServletResponse response, HttpStatus status, String detail)
       throws IOException {
     ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+    if (status.value() == 413) {
+      // Spring Framework 7 renamed the reason phrase to "Content Too Large"; the API keeps the old
+      // title.
+      problem.setTitle("Payload Too Large");
+    }
     response.setStatus(status.value());
     response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
     mapper.writeValue(response.getOutputStream(), problem);

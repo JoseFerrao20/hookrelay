@@ -76,7 +76,7 @@ public class BodySizeLimitFilter extends OncePerRequestFilter {
     metrics.payloadTooLarge();
     response.setHeader("Connection", "close");
     ProblemResponses.write(
-        mapper, response, HttpStatus.PAYLOAD_TOO_LARGE, "Request body exceeds " + max + " bytes");
+        mapper, response, HttpStatus.CONTENT_TOO_LARGE, "Request body exceeds " + max + " bytes");
   }
 
   private static final class BufferedBodyRequest extends HttpServletRequestWrapper {
