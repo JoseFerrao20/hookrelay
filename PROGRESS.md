@@ -103,17 +103,17 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | done | f6182fd | Merged on green CI (build, smoke, observability-config, image-scan) |
 | 5. Tag v0.1.0 + release | owner + coordinator | main | done | 58cce07 | Released: https://github.com/JoseFerrao20/hookrelay/releases/tag/v0.1.0 (owner published via GitHub UI; release.yml green, ghcr.io/joseferrao20/hookrelay:0.1.0 + latest, digest sha256:58dacc2d…) |
 
-## E8 — Spring Boot 4 migration
+## E8 — Spring Boot 4 migration (PR https://github.com/JoseFerrao20/hookrelay/pull/25)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
 | 0. Dependabot PRs merged (owner request) | coordinator | main | done | 84b34e7 | - |
 | 1. E8 contract (docs/contracts/E8.md) | coordinator | main | done | b1fb7d2 | - |
 | 2a. Boot 4.2.0 build, Jackson 3, Security 7, Testcontainers 2, wire-format tests | app-skeleton | e8/app-skeleton | done | 27dcdb3 | - (no expected test value changed; 413 title and ProblemDetail type restored in code) |
-| 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | done | 4976c37 | Verify image-check against the Boot 4 image in integration (Boot 3: 148 MB, 26 modules) |
+| 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | done | 4976c37 | - (Boot 4 image verified in integration: 153 MB, same 26 modules) |
 | 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | done | 1bda670 | - (image-scan with empty .trivyignore checked in integration) |
-| 3. Integration (feature/e8) | coordinator | feature/e8 | doing | - | After 2a-2c: build, smoke, image-check, loadtest vs E7 baseline |
-| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | todo | - | - |
+| 3. Integration (feature/e8) | coordinator | feature/e8 | done | 38e8dda | - (fixed: problem detail instance, surrogate escaping, field error order; see E8.md §8) |
+| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | doing | 38e8dda | Wait for CI (image-scan with empty .trivyignore), then owner review of https://github.com/JoseFerrao20/hookrelay/pull/25 |
 
 ## Resume protocol
 
