@@ -192,3 +192,33 @@ Branch: e7/app-skeleton
 
 ### Problems
 - `./gradlew build` green (all E1-E7 tests). `@WebMvcTest` slices import `SliceSupportConfiguration` (limits beans, metrics, clock).
+
+## E8
+
+Branch: e8/app-skeleton
+
+| Task | Status | Last commit | Next action |
+|------|--------|-------------|-------------|
+| Progress section | done | see git log | - |
+| Build (Boot 4.2.0) | done | see git log | - |
+| Jackson 3 + AMQP | done | see git log | - |
+| Package moves, tests | done | see git log | - |
+| Wire-format tests | done | see git log | - |
+
+### Decisions
+- Starters: webmvc, actuator, validation, data-jpa, flyway, security, opentelemetry, and `starter-rabbitmq` (Boot 4's `starter-amqp` is AMQP 1.0 only, no spring-rabbit). Test starters: webmvc-test, data-jpa-test, security-test, actuator-test, rabbitmq-test, restclient-test (for TestRestTemplate), plus `spring-boot-micrometer-tracing-test`.
+- Jackson: `spring.jackson.use-jackson2-defaults: true` is set. Property order and null handling were already identical in the pinning tests; it is kept as the documented intent.
+- AMQP: `JacksonJsonMessageConverter` (Jackson 3). Body, content type and `__TypeId__` header are pinned by `DeliveryMessageWireFormatTest`.
+- Spring Framework 7 differences that changed the wire format and were fixed in code (no test expectation changed):
+  - 413 reason phrase became "Content Too Large": `ProblemResponses` sets the title "Payload Too Large" again.
+  - `ProblemDetail.type` is null by default, so `"type":"about:blank"` vanished: `ProblemDetailJsonConfig` registers a serializer that writes the Boot 3 shape (type, title, status, detail, instance, extras). Pinned in `EventWireFormatTest`.
+- Tests: `@AutoConfigureTestRestTemplate` added to classes using `TestRestTemplate`; `@AutoConfigureObservability` replaced by `@AutoConfigureMetrics` + `@AutoConfigureTracing`; `findValuesAsText` -> `findValuesAsString`; Testcontainers 2 container classes (`org.testcontainers.postgresql.PostgreSQLContainer`, `org.testcontainers.rabbitmq.RabbitMQContainer`).
+- No property renames were needed in `application.yml` (tests pass, tracing off by default test passes). `.trivyignore`, Docker and CI are other agents' files.
+- No dependency overrides. Tomcat override removed. Gradle plugin `io.spring.dependency-management` stays 1.1.7.
+
+### Verification
+- `./gradlew build` green (spotless, 233 tests, bootJar 80.7 MB).
+- Runtime: Spring Boot 4.2.0, Spring Framework 7.1.0, Jackson 3.1.8, springdoc 3.3.0.
+
+### Problems
+- None blocking. Docker daemon had to be started manually.

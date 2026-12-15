@@ -9,8 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.delivery.DeliveryRepository;
 import io.github.joseferrao20.hookrelay.endpoint.EndpointRepository;
 import io.github.joseferrao20.hookrelay.event.EventRepository;
@@ -23,12 +21,14 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Import({TestcontainersConfiguration.class, TestAuthConfiguration.class})
 @SpringBootTest(properties = "hookrelay.dispatch.enabled=false")
@@ -136,7 +136,7 @@ class ApiIntegrationTest {
     assertThat(r.getResponse().getHeader("Location"))
         .isEqualTo("/api/v1/events/" + event.get("id").asText());
     List<String> targets =
-        event.get("deliveries").findValuesAsText("endpointId").stream().sorted().toList();
+        event.get("deliveries").findValuesAsString("endpointId").stream().sorted().toList();
     assertThat(targets).containsExactlyInAnyOrder(match, wildcard);
     event.get("deliveries").forEach(d -> assertThat(d.get("status").asText()).isEqualTo("PENDING"));
 

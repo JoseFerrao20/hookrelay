@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.common;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -9,6 +8,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import tools.jackson.databind.JsonNode;
 
 /** The annotated {@link JsonNode} must be a JSON object. {@code null} is considered valid. */
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})

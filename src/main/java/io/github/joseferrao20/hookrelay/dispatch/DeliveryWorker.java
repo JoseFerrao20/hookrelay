@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.dispatch;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import io.github.joseferrao20.hookrelay.common.SecretCipher;
 import io.github.joseferrao20.hookrelay.delivery.Delivery;
 import io.github.joseferrao20.hookrelay.delivery.DeliveryAttempt;
@@ -27,6 +26,7 @@ import org.slf4j.MDC;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 
 /** Consumes dispatch messages: claim by version, send over HTTP, record the outcome. */
 @Component
