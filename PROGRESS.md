@@ -108,10 +108,10 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
 | 0. Dependabot PRs merged (owner request) | coordinator | main | done | 84b34e7 | - |
-| 1. E8 contract (docs/contracts/E8.md) | coordinator | main | done | (this commit) | - |
-| 2a. Boot 4.2.0 build, Jackson 3, Security 7, Testcontainers 2, wire-format tests | app-skeleton | e8/app-skeleton | todo | - | Launch agent |
-| 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | todo | - | Launch agent |
-| 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | todo | - | Launch agent |
+| 1. E8 contract (docs/contracts/E8.md) | coordinator | main | done | b1fb7d2 | - |
+| 2a. Boot 4.2.0 build, Jackson 3, Security 7, Testcontainers 2, wire-format tests | app-skeleton | e8/app-skeleton | doing | - | Agent running |
+| 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | doing | - | Agent running |
+| 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | doing | - | Agent running |
 | 3. Integration (feature/e8) | coordinator | feature/e8 | todo | - | After 2a-2c: build, smoke, image-check, loadtest vs E7 baseline |
 | 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | todo | - | - |
 
