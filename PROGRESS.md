@@ -116,7 +116,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | done | eaa484a | Merged at the owner's request (CI green: build, smoke, observability-config, image-scan with empty .trivyignore) |
 | 5. Release v0.2.0 (version bump, CHANGELOG) | coordinator + owner | main | done | 077f8aa | Released: tag v0.2.0 on 077f8aa (owner, GitHub UI); release.yml run 49787471973 green; ghcr.io/joseferrao20/hookrelay:0.2.0 = :latest (sha256:aa20e9d8…), notes from CHANGELOG. Next: owner picks the next deliverable |
 
-## E9 — Encryption key rotation
+## E9 — Encryption key rotation (PR https://github.com/JoseFerrao20/hookrelay/pull/28, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -125,7 +125,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2b. Compose/env vars, key-rotation drill script + make target | local-infra | e9/local-infra | done | 623b1a5 | - (drill not yet run end to end: run it twice against the app branch in integration) |
 | 2c. CI drill step, ADR-010, runbook, README, deployment guide, CHANGELOG | ci-docs | e9/ci-docs | done | c3c62d2 | - (names checked against app code in integration) |
 | 3. Integration (feature/e9) | coordinator | feature/e9 | done | 302c776 | - (fixed backfill previous_secret clause + runbook notes; build, smoke, drill x2 green; see E9.md §8) |
-| 4. PR "E9 — Encryption key rotation" (https://github.com/JoseFerrao20/hookrelay/pull/28) | coordinator | feature/e9 | doing | 6227d28 | PR open; wait for CI (build, smoke + drill, observability-config, image-scan), then owner review |
+| 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | done | 45b4483 | Merged at the owner's request on green CI (build, smoke + key rotation drill, observability-config, image-scan). Next: owner decides on release 0.3.0 / next deliverable |
 
 ## Resume protocol
 
