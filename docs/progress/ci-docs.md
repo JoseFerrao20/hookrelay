@@ -151,3 +151,21 @@ Branch: e8/ci-docs
 
 ### Problems
 - none
+
+## E9
+
+Branch: e9/ci-docs
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| CI step Key rotation drill | done | see git log | - |
+| ADR-010, ADR-005 addendum, runbook | done | see git log | - |
+| deployment guide, README, CHANGELOG | done | see git log | - |
+
+### Decisions
+- Job timeout unchanged; drill duration not measured (needs the app branch).
+- Docs follow E9.md §2-§3.4; not verified against the app code (built in parallel).
+- ADR-010 dated 2026-12-16.
+
+### Problems
+- none

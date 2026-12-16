@@ -92,7 +92,7 @@ OpenAPI and Swagger UI paths stay public. Failures return `401` with
   keep their clocks roughly in sync (5 minutes) and verify over the raw bytes.
 - A leaked database dump no longer exposes usable secrets, but losing or
   changing the encryption key makes stored secrets unreadable. Key rotation needs
-  a follow-up.
+  a follow-up. Key rotation: see ADR-010.
 - Switching the HTTP client touches error texts and tests, and adds a dependency.
 - The SSRF resolver costs one extra DNS lookup per connection, and hosts in
   `allowed-hosts` skip the check, so keep that list short.
