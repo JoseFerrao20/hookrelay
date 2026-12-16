@@ -49,7 +49,8 @@ public class SecretBackfill implements SmartInitializingSingleton {
             """
             SELECT id, secret, previous_secret FROM endpoints
             WHERE (secret NOT LIKE 'v1:%' AND secret NOT LIKE 'v2:%')
-               OR (previous_secret IS NOT NULL AND previous_secret NOT LIKE 'v1:%' AND secret NOT LIKE 'v2:%')
+               OR (previous_secret IS NOT NULL AND previous_secret NOT LIKE 'v1:%'
+                AND previous_secret NOT LIKE 'v2:%')
             """,
             (rs, i) ->
                 new Row(
