@@ -24,7 +24,9 @@ listens on 8080 and has a `wget` healthcheck on `/actuator/health`.
 |----------|-------|
 | `HOOKRELAY_SECURITY_API_KEYS` | `name:key,name:key`; each key at least 32 characters |
 | `HOOKRELAY_SECURITY_ADMIN_API_KEYS` | admin keys, same format; separate from the API keys |
-| `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` | Base64 of 32 random bytes |
+| `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` | Base64 of 32 random bytes; the legacy key (id `v1`), optional when the next variable is set |
+| `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS` | `id:base64,id:base64`; extra encryption keys for rotation (default empty) |
+| `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_PRIMARY_KEY_ID` | id of the key that encrypts new values (default `v1`) |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL |
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `RABBITMQ_VHOST` | RabbitMQ |
 
@@ -120,9 +122,12 @@ Retention also defines the idempotency window: after an event is deleted its
 - [ ] Image pinned to a version; CI image scan is green.
 - [ ] Key rotation plan: to rotate an API key, add the new key alongside the old
       one, move clients, then remove the old key and restart. The encryption
-      key has no rotation support yet; plan a maintenance window and
-      re-create secrets if it must change. Endpoint secrets rotate with
+      key rotates online: see the
+      [EncryptionKeyRotation runbook](../runbooks/EncryptionKeyRotation.md). Endpoint secrets rotate with
       `POST /api/v1/endpoints/{id}/secret/rotate`.
 - [ ] Rate limit, body limit and retention reviewed for your traffic.
 - [ ] Backups taken and a restore tested.
+- [ ] Upgrading from 0.2.0: read the rollback note in the
+      [EncryptionKeyRotation runbook](../runbooks/EncryptionKeyRotation.md). 0.2.0 must
+      not start against a database that holds `v2:` secret values.
 - [ ] Alerts routed to an on-call channel.

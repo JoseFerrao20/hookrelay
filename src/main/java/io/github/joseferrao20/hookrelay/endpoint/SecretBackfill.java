@@ -1,6 +1,7 @@
 package io.github.joseferrao20.hookrelay.endpoint;
 
 import io.github.joseferrao20.hookrelay.common.SecretCipher;
+import io.github.joseferrao20.hookrelay.encryption.EncryptionKeyCheck;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -24,10 +25,12 @@ public class SecretBackfill implements SmartInitializingSingleton {
 
   private final JdbcTemplate jdbc;
   private final SecretCipher cipher;
+  private final EncryptionKeyCheck keyCheck;
 
-  public SecretBackfill(JdbcTemplate jdbc, SecretCipher cipher) {
+  public SecretBackfill(JdbcTemplate jdbc, SecretCipher cipher, EncryptionKeyCheck keyCheck) {
     this.jdbc = jdbc;
     this.cipher = cipher;
+    this.keyCheck = keyCheck;
   }
 
   @Override
@@ -36,6 +39,7 @@ public class SecretBackfill implements SmartInitializingSingleton {
     if (rows > 0) {
       log.info("Encrypted {} plaintext endpoint secret value(s)", rows);
     }
+    keyCheck.verify();
   }
 
   /** Returns the number of columns encrypted. */
@@ -44,8 +48,9 @@ public class SecretBackfill implements SmartInitializingSingleton {
         jdbc.query(
             """
             SELECT id, secret, previous_secret FROM endpoints
-            WHERE secret NOT LIKE 'v1:%'
-               OR (previous_secret IS NOT NULL AND previous_secret NOT LIKE 'v1:%')
+            WHERE (secret NOT LIKE 'v1:%' AND secret NOT LIKE 'v2:%')
+               OR (previous_secret IS NOT NULL AND previous_secret NOT LIKE 'v1:%'
+                AND previous_secret NOT LIKE 'v2:%')
             """,
             (rs, i) ->
                 new Row(

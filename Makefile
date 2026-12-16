@@ -1,4 +1,16 @@
-.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs image-check
+.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs image-check key-rotation-drill help
+
+help:
+	@echo "Targets:"
+	@echo "  up / down / logs / ps    postgres and rabbitmq"
+	@echo "  up-all / down-all        full stack (app, sink) with fast retries"
+	@echo "  up-obs / down-obs        full stack plus Prometheus, Grafana, Jaeger"
+	@echo "  smoke                    end-to-end smoke test (needs make up-all)"
+	@echo "  key-rotation-drill       encryption key rotation drill (needs make up-all)"
+	@echo "  loadtest                 k6 ingest load test"
+	@echo "  image-check              size and readiness check of hookrelay:local"
+	@echo "  build / format / run     Gradle build, spotless, bootRun"
+	@echo "  clean                    remove everything, including volumes"
 
 run:
 	./gradlew bootRun
@@ -6,6 +18,10 @@ run:
 # Needs the app running (make up && make run, or make app).
 smoke:
 	./scripts/smoke-test.sh
+
+# Full rotation against the running stack (make up-all); restarts only the app container.
+key-rotation-drill:
+	./scripts/key-rotation-drill.sh
 
 build:
 	./gradlew build

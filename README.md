@@ -265,6 +265,8 @@ export HOOKRELAY_ADMIN_API_KEY=dev-only-admin-key-change-me-0123456789  # dev on
 | `POST /api/v1/admin/dlq/redrive` | Admin | Move DLQ messages back to the work queue |
 | `POST /api/v1/admin/dlq/purge` | Admin | Delete all DLQ messages |
 | `GET /api/v1/admin/audit` | Admin | Query the audit log |
+| `GET /api/v1/admin/encryption` | Admin | Encryption key status: primary key and stored values per key |
+| `POST /api/v1/admin/encryption/reencrypt` | Admin | Re-encrypt stored secrets under the primary key |
 
 ### Retry vs replay
 
@@ -470,13 +472,17 @@ There are no production defaults for the keys. The local compose stack and
 |----------|---------|---------|
 | `hookrelay.security.api-keys` | `HOOKRELAY_SECURITY_API_KEYS` (comma-separated; each entry is `<key>` or `<name>:<key>`, key at least 32 characters) | none (required) |
 | `hookrelay.security.admin-api-keys` | `HOOKRELAY_SECURITY_ADMIN_API_KEYS` (same format; these keys also get the admin role) | empty (admin routes answer `403`) |
-| `hookrelay.security.secret-encryption-key` | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` (Base64 of 32 bytes) | none (required) |
+| `hookrelay.security.secret-encryption-key` | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` (Base64 of 32 bytes; the legacy key, id `v1`) | none (optional when `secret-encryption-keys` is set) |
+| `hookrelay.security.secret-encryption-keys` | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS` (comma-separated `<id>:<base64 of 32 bytes>`) | empty |
+| `hookrelay.security.secret-encryption-primary-key-id` | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_PRIMARY_KEY_ID` (key that encrypts new values) | `v1` |
 | `hookrelay.security.ssrf.allow-private-networks` | `HOOKRELAY_SECURITY_SSRF_ALLOW_PRIVATE_NETWORKS` | `false` |
 | `hookrelay.security.ssrf.allowed-hosts` | `HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS` (comma-separated) | empty |
 
 The app does not start without an API key or a valid encryption key. Generate
 real values with `openssl rand -base64 32` (use a long random string for API
-keys). Endpoint secrets are encrypted at rest with AES-256-GCM.
+keys). Endpoint secrets are encrypted at rest with AES-256-GCM. The key can be
+rotated online; see the
+[runbook](docs/runbooks/EncryptionKeyRotation.md) and `make key-rotation-drill`.
 
 Key names match `^[a-z0-9][a-z0-9-]{0,39}$`, for example `ops:<key>`. The name is
 the actor in the audit log; keys are never logged. A plain key (no name) is
@@ -507,6 +513,9 @@ catalogue is in [ADR 0006](docs/adr/0006-observability.md) and
 ```bash
 curl -H "Authorization: Bearer $HOOKRELAY_API_KEY" http://localhost:8080/actuator/prometheus
 ```
+
+The gauge `hookrelay_encryption_secrets{key_id}` counts stored secret values per
+encryption key id.
 
 Prometheus uses the same bearer credentials in its scrape config.
 
@@ -636,11 +645,12 @@ an SBOM), and creates a GitHub Release from the CHANGELOG section.
 | E5 | Observability | done |
 | E6 | Admin and replay | done |
 | E7 | Hardening and release | done |
+| E8 | Spring Boot 4 migration | done |
+| E9 | Encryption key rotation | current |
 
 ## Future work
 
 - Multi-tenancy and a UI.
 - API keys managed in the database instead of configuration.
-- Encryption key rotation.
 - A shared (cluster-wide) rate limiter.
 - Helm chart or Kubernetes manifests.
