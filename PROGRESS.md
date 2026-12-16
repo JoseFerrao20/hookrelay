@@ -126,7 +126,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2c. CI drill step, ADR-010, runbook, README, deployment guide, CHANGELOG | ci-docs | e9/ci-docs | done | c3c62d2 | - (names checked against app code in integration) |
 | 3. Integration (feature/e9) | coordinator | feature/e9 | done | 302c776 | - (fixed backfill previous_secret clause + runbook notes; build, smoke, drill x2 green; see E9.md §8) |
 | 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | done | 45b4483 | Merged at the owner's request on green CI (build, smoke + key rotation drill, observability-config, image-scan). Next: owner decides on release 0.3.0 / next deliverable |
-| 5. Release v0.3.0 (version bump, CHANGELOG) | coordinator + owner | main | doing | ca03cfe | CI on main green (build, smoke + key rotation drill, observability-config, image-scan). Owner: create tag v0.3.0 on ca03cfe + release in the GitHub UI; then validate release.yml and GHCR :0.3.0 |
+| 5. Release v0.3.0 (version bump, CHANGELOG) | coordinator + owner | main | done | 8c14c43 | Released: tag v0.3.0 on 8c14c43 (owner, GitHub UI); release.yml run 49855706277 green; ghcr.io/joseferrao20/hookrelay:0.3.0 = :latest (sha256:a29137d3…), notes from CHANGELOG. Next: owner picks the next deliverable |
 
 ## Resume protocol
 
