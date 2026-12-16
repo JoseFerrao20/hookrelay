@@ -35,6 +35,7 @@ public class AuditService {
   public static final String ENDPOINT_RECOVER = "endpoint.recover";
   public static final String DLQ_REDRIVE = "dlq.redrive";
   public static final String DLQ_PURGE = "dlq.purge";
+  public static final String ENCRYPTION_REENCRYPT = "encryption.reencrypt";
 
   private static final String SYSTEM_ACTOR = "system";
 

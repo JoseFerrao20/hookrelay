@@ -222,3 +222,23 @@ Branch: e8/app-skeleton
 
 ### Problems
 - None blocking. Docker daemon had to be started manually.
+
+## E9
+
+Branch: e9/app-skeleton
+
+| Task | Status | Last commit | Next action |
+|------|--------|-------------|-------------|
+| Keyring, v2 format, config rules | done | see git log | - |
+| SecretBackfill skips v2, startup key check | done | see git log | - |
+| Admin status and reencrypt endpoints, audit, metrics | done | see git log | - |
+| Gauge hookrelay.encryption.secrets | done | see git log | - |
+| Tests (section 3.5) | in progress | - | write tests, run build |
+
+### Decisions
+- The keyring is validated inside the `SecurityProperties` constructor (like `ApiKeys.parse`), so every rule fails at binding time and `SecurityPropertiesTest` needs no change (the "missing encryption key" test still fails at binding, now with the keyring message).
+- `SecretCipher(String base64Key)` stays (legacy key only, id `v1`) so existing tests keep working.
+- The startup key check (`EncryptionKeyCheck`) is invoked by `SecretBackfill.afterSingletonsInstantiated()` right after the backfill: this gives a deterministic order, which separate `SmartInitializingSingleton` beans do not.
+- Re-encrypt uses keyset pagination on `id` (batches of 100, one transaction each) so rows that stay non-primary (skipped or failed) cannot cause an endless loop. Non-encrypted (plaintext) values are ignored by it (the backfill owns them).
+- Audit entry: target type `encryption`, no target id (same as `dlq.purge`); details hold primary key id and counts. The admin counter is incremented by `AuditService` as for the other actions; `encryption.reencrypt` is pre-registered in `HookrelayMetrics`.
+- `Endpoint` has no `@Version` column. A concurrent JPA update of the same row (e.g. endpoint update loaded before the re-encrypt) can write back the old ciphertext of `secret`; it is still decryptable (old key stays configured until retired) and a second re-encrypt fixes it. Re-encrypt does not touch `updated_at`.
