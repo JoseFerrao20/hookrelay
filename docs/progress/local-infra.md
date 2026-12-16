@@ -181,3 +181,24 @@ Branch: e8/local-infra
 - shellcheck was not installed; installed with `pip install shellcheck-py`. The only finding (SC2329 for a trap-invoked function) is silenced with a directive.
 - A stale rabbitmq volume made it exit with an .erlang.cookie eacces error; `docker compose down -v` fixed it (environmental).
 - origin/e8/app-skeleton does not exist yet, so no Boot 4 image size or module diff is recorded.
+
+## E9
+
+Branch: e9/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| compose + `.env.example` vars | done | see git log | - |
+| `scripts/key-rotation-drill.sh`, `make key-rotation-drill`, `make help` | done (shellcheck clean) | see git log | - |
+| Run the drill against the app branch | todo | - | verify against the app branch in integration |
+
+### Decisions
+- Helpers are duplicated in the drill, not factored out of `smoke-test.sh`, so `make smoke` is untouched.
+- Retiring the legacy key uses a temporary compose override with `!reset null` (an empty value would fall back to the dev default, since the compose default uses `:-`).
+- The trap rolls everything back to the legacy key (both keys, primary v1, re-encrypt, delete drill endpoints) before restoring the default config, otherwise the default app would refuse to start on `drill-2` values.
+- The drill sets the fast-retry variables like `make up-all` so restarts keep the dev stack's settings.
+- `make help` did not exist; added a short one that lists the new target.
+
+### Verification (E9)
+- shellcheck clean; `docker compose config` valid; the `!reset null` override removes the legacy key and passes the new variables (checked with `docker compose config`).
+- origin/e9/app-skeleton had no app code yet (same commit as main), so the drill was not run end to end: verify against the app branch in integration (`make up-all && make smoke && make key-rotation-drill`, twice).
