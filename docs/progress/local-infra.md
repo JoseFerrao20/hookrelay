@@ -198,3 +198,7 @@ Branch: e9/local-infra
 - The trap rolls everything back to the legacy key (both keys, primary v1, re-encrypt, delete drill endpoints) before restoring the default config, otherwise the default app would refuse to start on `drill-2` values.
 - The drill sets the fast-retry variables like `make up-all` so restarts keep the dev stack's settings.
 - `make help` did not exist; added a short one that lists the new target.
+
+### Verification (E9)
+- shellcheck clean; `docker compose config` valid; the `!reset null` override removes the legacy key and passes the new variables (checked with `docker compose config`).
+- origin/e9/app-skeleton had no app code yet (same commit as main), so the drill was not run end to end: verify against the app branch in integration (`make up-all && make smoke && make key-rotation-drill`, twice).
