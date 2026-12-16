@@ -1,8 +1,11 @@
 package io.github.joseferrao20.hookrelay.observability;
 
 import io.github.joseferrao20.hookrelay.dispatch.DispatchConfig;
+import io.github.joseferrao20.hookrelay.encryption.EncryptionKeyUsage;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.MultiGauge;
+import io.micrometer.core.instrument.Tags;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -29,6 +32,8 @@ public class MetricsSampler {
   private final JdbcTemplate jdbc;
   private final AmqpAdmin admin;
   private final Clock clock;
+  private final EncryptionKeyUsage keyUsage;
+  private final MultiGauge encryptionSecrets;
 
   private final AtomicLong pending = new AtomicLong();
   private final AtomicLong failed = new AtomicLong();
@@ -37,7 +42,14 @@ public class MetricsSampler {
   private final AtomicLong workQueue = new AtomicLong();
   private final AtomicLong dlq = new AtomicLong();
 
-  public MetricsSampler(MeterRegistry registry, JdbcTemplate jdbc, AmqpAdmin admin, Clock clock) {
+  public MetricsSampler(
+      MeterRegistry registry,
+      JdbcTemplate jdbc,
+      AmqpAdmin admin,
+      Clock clock,
+      EncryptionKeyUsage keyUsage) {
+    this.keyUsage = keyUsage;
+    this.encryptionSecrets = MultiGauge.builder("hookrelay.encryption.secrets").register(registry);
     this.jdbc = jdbc;
     this.admin = admin;
     this.clock = clock;
@@ -62,6 +74,7 @@ public class MetricsSampler {
   @Scheduled(fixedDelayString = "${hookrelay.observability.sample-interval:15s}")
   public void sample() {
     sampleDatabase();
+    sampleEncryption();
     sampleQueue(DispatchConfig.QUEUE, workQueue);
     sampleQueue(DispatchConfig.DLQ, dlq);
   }
@@ -96,6 +109,18 @@ public class MetricsSampler {
           now);
     } catch (RuntimeException e) {
       log.debug("Could not sample delivery gauges: {}", e.toString());
+    }
+  }
+
+  private void sampleEncryption() {
+    try {
+      encryptionSecrets.register(
+          keyUsage.countByKeyId().entrySet().stream()
+              .map(e -> MultiGauge.Row.of(Tags.of("key_id", e.getKey()), e.getValue()))
+              .toList(),
+          true);
+    } catch (RuntimeException e) {
+      log.debug("Could not sample encryption gauge: {}", e.toString());
     }
   }
 

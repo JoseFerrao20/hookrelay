@@ -47,7 +47,8 @@ public class HookrelayMetrics {
           "event.replay",
           "endpoint.recover",
           "dlq.redrive",
-          "dlq.purge");
+          "dlq.purge",
+          "encryption.reencrypt");
 
   private final MeterRegistry registry;
   private final Timer latency;
