@@ -16,7 +16,7 @@ decision in your `docs/progress/<agent-name>.md`.
 | E5 — Observability | [`docs/contracts/E5.md`](contracts/E5.md) | merged |
 | E6 — Admin & replay | [`docs/contracts/E6.md`](contracts/E6.md) | merged |
 | E7 — Hardening & release | [`docs/contracts/E7.md`](contracts/E7.md) | merged, released as v0.1.0 |
-| E8 — Spring Boot 4 migration | [`docs/contracts/E8.md`](contracts/E8.md) | merged, released as v0.2.0 (pending the owner's tag) |
+| E8 — Spring Boot 4 migration | [`docs/contracts/E8.md`](contracts/E8.md) | merged, released as v0.2.0 |
 
 E0 scope note: no business logic, REST endpoints (other than Actuator) or data
 schema. That is E1.
