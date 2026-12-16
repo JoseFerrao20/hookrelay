@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Encryption key rotation (ADR-010): a keyring (`HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS`,
+  `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_PRIMARY_KEY_ID`) and the `v2:<keyId>:`
+  stored format. With no configuration change, values are still written as `v1:`.
+- `GET /api/v1/admin/encryption` and `POST /api/v1/admin/encryption/reencrypt`.
+- Gauge `hookrelay_encryption_secrets{key_id}`.
+- Startup check: the app refuses to start if a stored secret uses a key id that
+  is not configured.
+- Runbook `EncryptionKeyRotation` and the drill (`make key-rotation-drill`, also
+  run in CI).
+
+### Changed
+
+- `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` is optional when
+  `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS` is set.
+
+### Upgrade notes
+
+- Do not start 0.2.0 against a database that holds `v2:` secret values; its
+  backfill would encrypt them again and webhook signatures would be wrong. To
+  roll back, set the primary key to `v1`, re-encrypt until
+  `pendingReencryption` is 0, then deploy 0.2.0.
+
 ## [0.2.0] - 2026-12-16
 
 Spring Boot 4 migration. No API, webhook, schema or configuration changes.
