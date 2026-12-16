@@ -98,7 +98,8 @@ would take them for plaintext and encrypt them again; the signing secret would
 become the ciphertext and every webhook to those endpoints would carry a wrong
 signature. The safe sequence:
 
-1. Keep both keys configured and set the primary to `v1`. Rolling restart.
+1. Keep both keys configured (add the legacy key back if you retired it) and
+   set the primary to `v1`. Rolling restart.
 2. Re-encrypt until `pendingReencryption` is 0 (every value is then `v1:`).
 3. Only then deploy 0.2.0.
 
@@ -111,8 +112,9 @@ signature. The safe sequence:
   step 4, then retire again.
 - **`failed` above 0 on re-encrypt.** Those values cannot be decrypted with any
   configured key. The log names the endpoint id and key id (never key material).
-  Check that the key with that id is correct. If the key is lost, rotate the
-  endpoint's secret (`secret/rotate`) after replacing the value, or re-create
-  the endpoint.
+  Check that the key with that id is correct. If the key is lost, the secret
+  cannot be recovered: rotate it with `{"graceSeconds": 0}` (a grace period
+  would keep the unreadable value as the previous secret and deliveries would
+  fail), then give the receiver the new secret.
 - **`pendingReencryption` stays above 0.** A row changed during the run and was
   skipped. Run the re-encrypt call again.
