@@ -51,6 +51,8 @@ jobs:
         run: docker compose --profile app --profile sink up -d --build --wait
       - name: Smoke test
         run: scripts/smoke-test.sh
+      - name: Key rotation drill
+        run: scripts/key-rotation-drill.sh
       - name: Show logs on failure
         if: failure()
         run: docker compose --profile app --profile sink logs
