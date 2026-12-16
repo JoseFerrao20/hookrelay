@@ -233,7 +233,7 @@ Branch: e9/app-skeleton
 | SecretBackfill skips v2, startup key check | done | see git log | - |
 | Admin status and reencrypt endpoints, audit, metrics | done | see git log | - |
 | Gauge hookrelay.encryption.secrets | done | see git log | - |
-| Tests (section 3.5) | in progress | - | write tests, run build |
+| Tests (section 3.5) | done | see git log | - |
 
 ### Decisions
 - The keyring is validated inside the `SecurityProperties` constructor (like `ApiKeys.parse`), so every rule fails at binding time and `SecurityPropertiesTest` needs no change (the "missing encryption key" test still fails at binding, now with the keyring message).
@@ -242,3 +242,10 @@ Branch: e9/app-skeleton
 - Re-encrypt uses keyset pagination on `id` (batches of 100, one transaction each) so rows that stay non-primary (skipped or failed) cannot cause an endless loop. Non-encrypted (plaintext) values are ignored by it (the backfill owns them).
 - Audit entry: target type `encryption`, no target id (same as `dlq.purge`); details hold primary key id and counts. The admin counter is incremented by `AuditService` as for the other actions; `encryption.reencrypt` is pre-registered in `HookrelayMetrics`.
 - `Endpoint` has no `@Version` column. A concurrent JPA update of the same row (e.g. endpoint update loaded before the re-encrypt) can write back the old ciphertext of `secret`; it is still decryptable (old key stays configured until retired) and a second re-encrypt fixes it. Re-encrypt does not touch `updated_at`.
+- Tests: no existing test or expected value was changed. New: EncryptionKeyringTest, EncryptionKeyBindingTest, EncryptionAdminIntegrationTest, SecretBackfillV2Test, EncryptionStartupCheckTest (own containers, starts the app twice), V2SigningIntegrationTest. The v1 test vector was produced with the 0.2.0 algorithm.
+
+### Verification
+- `./gradlew build` green (spotless, all tests, bootJar).
+
+### Problems
+- A first full build failed in many Testcontainers tests while the Docker daemon was down; the re-run was green.
