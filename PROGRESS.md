@@ -116,6 +116,17 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | done | eaa484a | Merged at the owner's request (CI green: build, smoke, observability-config, image-scan with empty .trivyignore) |
 | 5. Release v0.2.0 (version bump, CHANGELOG) | coordinator + owner | main | done | 077f8aa | Released: tag v0.2.0 on 077f8aa (owner, GitHub UI); release.yml run 49787471973 green; ghcr.io/joseferrao20/hookrelay:0.2.0 = :latest (sha256:aa20e9d8…), notes from CHANGELOG. Next: owner picks the next deliverable |
 
+## E9 — Encryption key rotation
+
+| Task | Owner | Branch | Status | Last commit | Next action |
+|------|-------|--------|--------|-------------|-------------|
+| 1. E9 contract (docs/contracts/E9.md) | coordinator | main | done | (this commit) | - |
+| 2a. Keyring, v2 format, startup check, admin encryption API, gauge, tests | app-skeleton | e9/app-skeleton | todo | - | Start from docs/contracts/E9.md §3 |
+| 2b. Compose/env vars, key-rotation drill script + make target | local-infra | e9/local-infra | todo | - | Start from docs/contracts/E9.md §4 |
+| 2c. CI drill step, ADR-010, runbook, README, deployment guide, CHANGELOG | ci-docs | e9/ci-docs | todo | - | Start from docs/contracts/E9.md §5 |
+| 3. Integration (feature/e9) | coordinator | feature/e9 | todo | - | Merge 2a-2c, run build + smoke + drill twice |
+| 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | todo | - | Open after integration is green |
+
 ## Resume protocol
 
 1. Read this file and `docs/progress/*.md`.
