@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.limits;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -20,6 +19,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Rejects {@code /api/v1/**} bodies larger than {@code hookrelay.limits.max-body-bytes} with 413. A
@@ -76,7 +76,7 @@ public class BodySizeLimitFilter extends OncePerRequestFilter {
     metrics.payloadTooLarge();
     response.setHeader("Connection", "close");
     ProblemResponses.write(
-        mapper, response, HttpStatus.PAYLOAD_TOO_LARGE, "Request body exceeds " + max + " bytes");
+        mapper, response, HttpStatus.CONTENT_TOO_LARGE, "Request body exceeds " + max + " bytes");
   }
 
   private static final class BufferedBodyRequest extends HttpServletRequestWrapper {

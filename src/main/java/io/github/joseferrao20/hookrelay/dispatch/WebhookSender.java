@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.dispatch;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import io.github.joseferrao20.hookrelay.security.BlockedDestinationException;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -19,6 +18,7 @@ import org.springframework.boot.info.BuildProperties;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
 
 @Component
 public class WebhookSender {

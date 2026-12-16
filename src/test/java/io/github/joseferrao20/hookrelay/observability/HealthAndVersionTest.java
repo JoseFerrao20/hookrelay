@@ -9,7 +9,6 @@ import static io.github.joseferrao20.hookrelay.TestAuthConfiguration.ADMIN_API_K
 import static io.github.joseferrao20.hookrelay.TestAuthConfiguration.API_KEY;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import io.github.joseferrao20.hookrelay.TestcontainersConfiguration;
 import io.github.joseferrao20.hookrelay.dispatch.WebhookSender;
@@ -18,15 +17,18 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import tools.jackson.databind.ObjectMapper;
 
 @Import(TestcontainersConfiguration.class)
+@AutoConfigureTestRestTemplate
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {"hookrelay.dispatch.enabled=false", "hookrelay.retention.enabled=false"})

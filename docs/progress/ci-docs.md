@@ -135,3 +135,19 @@ Branch: e7/ci-docs
 ### Problems
 - actionlint (rhysd/actionlint via Docker) passes with exit 0 on both workflows; YAML parses.
 - Deployment guide and README config names for retention/limits follow the E7 contract; not verified against the app code (built in parallel).
+
+## E8
+
+Branch: e8/ci-docs
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| .trivyignore, ADR-008 addendum, ADR-009, ADR-001 line | done | see git log | - |
+| dependabot, README, CHANGELOG, operations docs | done | see git log | - |
+
+### Decisions
+- Operations docs and runbooks have no Boot, Tomcat or Jackson version mentions; unchanged.
+- ADR-009 dated 2026-12-15.
+
+### Problems
+- none

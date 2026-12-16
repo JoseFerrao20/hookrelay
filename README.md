@@ -4,7 +4,7 @@ hookrelay is a reliable webhook delivery service. Producers submit events, and
 hookrelay delivers them to subscriber endpoints with retries, exponential backoff,
 signing and a dead-letter queue, so receivers never silently miss an event.
 
-Stack: Java 21, Spring Boot 3, PostgreSQL, RabbitMQ. See
+Stack: Java 21, Spring Boot 4, PostgreSQL, RabbitMQ. See
 [ADR 0001](docs/adr/0001-stack.md).
 
 ## Architecture

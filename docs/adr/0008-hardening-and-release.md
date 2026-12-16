@@ -114,3 +114,11 @@ The first `image-scan` run on the 0.1.0 image found CRITICAL CVEs in two librari
 Policy: an accepted CVE always needs a written reason, the owner's decision and an
 expiry date in `.trivyignore`.
 
+
+## Addendum (E8): accepted CVEs closed
+
+The Spring Boot 4 migration (ADR-009) moved hookrelay to Spring Framework 7 and a
+Boot-managed Tomcat 11. CVE-2026-47884 and CVE-2026-47890 are fixed there, the
+`tomcat.version` override is removed, and both entries are deleted from
+`.trivyignore`. There are no accepted vulnerabilities now. The policy above still
+applies to any future entry.

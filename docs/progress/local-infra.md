@@ -159,3 +159,25 @@ Branch: e7/local-infra
 ### Problems
 - In-container Gradle fails here (TLS interception of Maven Central), so the build stage was validated with a temporary Dockerfile + context outside the repo that copies a host-built `hookrelay.jar` and is otherwise identical.
 - k6 teardown deletes endpoints right after the run, so deliveries still queued are completed as `dead`/skipped (reflected in the report on the E6 run); the latency numbers are therefore best read from a run long enough to drain, or by raising DURATION.
+
+## E8
+
+Branch: e8/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| Review Dockerfile jlink module list for Boot 4 | done (no change needed on paper; jdeps + EXTRA unchanged) | see git log | confirm on a real Boot 4 image in integration |
+| `scripts/image-check.sh` + `make image-check` | done (shellcheck clean) | see git log | - |
+| Verify on Boot 3 main image | done: 148 MB, 26 modules, readiness UP in 24 s; size-limit and timeout failure paths verified, container always removed | see git log | - |
+| Verify on Boot 4 (e8/app-skeleton) | todo | - | origin/e8/app-skeleton is not pushed yet: verify against Boot 4 in integration (`make up && docker compose build app && make image-check`, then diff `java --list-modules` against the Boot 3 list below) |
+
+### Decisions
+- Dockerfile unchanged: Tomcat 11 and Jackson 3 are pure classpath dependencies that jdeps scans; the EXTRA list (crypto.ec, unsupported, instrument, management, naming.dns, net.http, management.rmi, security.jgss, sql.rowset, zipfs) already covers TLS, DNS, JMX and reflection needs and nothing is removed. The pre-fetch step (`./gradlew dependencies`, failure tolerated) is plugin-agnostic.
+- Size is the sum of uncompressed layer sizes from `docker history --human=false`; `docker image inspect .Size` reports 261 MB here because of containerd snapshotter accounting and would give false failures.
+- The check container joins the compose network (`hookrelay_default`), reaches `postgres`/`rabbitmq` by name, and publishes readiness on 127.0.0.1:${HOST_PORT:-18080} (not 8080, to avoid clashing with `make run`).
+- Boot 3 baseline modules (26): java.base, java.compiler, java.datatransfer, java.desktop, java.instrument, java.logging, java.management.rmi, java.management, java.naming, java.net.http, java.prefs, java.rmi, java.scripting, java.security.jgss, java.security.sasl, java.sql.rowset, java.sql, java.transaction.xa, java.xml, jdk.crypto.ec, jdk.jfr, jdk.management, jdk.naming.dns, jdk.net, jdk.unsupported, jdk.zipfs.
+
+### Problems
+- shellcheck was not installed; installed with `pip install shellcheck-py`. The only finding (SC2329 for a trap-invoked function) is silenced with a directive.
+- A stale rabbitmq volume made it exit with an .erlang.cookie eacces error; `docker compose down -v` fixed it (environmental).
+- origin/e8/app-skeleton does not exist yet, so no Boot 4 image size or module diff is recorded.

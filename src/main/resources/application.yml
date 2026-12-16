@@ -2,6 +2,14 @@ server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
 spring:
+  jackson:
+    # Keep the Jackson 2 era wire format (property order, nulls, dates) after the Jackson 3 move.
+    use-jackson2-defaults: true
+    json:
+      write:
+        # Jackson 3 writes characters outside the BMP (emoji) raw; Jackson 2 escaped them as
+        # \uXXXX surrogate pairs. Keep the Jackson 2 output.
+        combine-unicode-surrogates-in-utf8: false
   lifecycle:
     timeout-per-shutdown-phase: 30s
   task:

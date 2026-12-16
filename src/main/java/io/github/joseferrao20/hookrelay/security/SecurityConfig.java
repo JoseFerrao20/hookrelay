@@ -1,6 +1,5 @@
 package io.github.joseferrao20.hookrelay.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.limits.ApiRateLimiter;
 import io.github.joseferrao20.hookrelay.limits.RateLimitFilter;
 import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
@@ -12,6 +11,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /** Stateless API-key authentication; everything except health, info and API docs needs a key. */
 @Configuration

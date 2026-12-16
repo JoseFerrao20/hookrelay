@@ -3,8 +3,6 @@ package io.github.joseferrao20.hookrelay.admin;
 import static io.github.joseferrao20.hookrelay.TestAuthConfiguration.ADMIN_BEARER;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.joseferrao20.hookrelay.common.SecretCipher;
 import io.github.joseferrao20.hookrelay.endpoint.Endpoint;
 import io.github.joseferrao20.hookrelay.endpoint.EndpointRepository;
@@ -21,6 +19,8 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Shared data helpers for the admin and replay integration tests. */
 abstract class AdminTestBase {

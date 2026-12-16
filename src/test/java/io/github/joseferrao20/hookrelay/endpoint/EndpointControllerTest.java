@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -93,5 +94,43 @@ class EndpointControllerTest {
     mvc.perform(get("/api/v1/endpoints/" + id))
         .andExpect(status().isInternalServerError())
         .andExpect(jsonPath("$.detail").value("An unexpected error occurred."));
+  }
+
+  /** Pins whole error bodies, {@code instance} included, as Spring Boot 3 wrote them. */
+  @Test
+  void errorBodiesKeepTheSpringBoot3Shape() throws Exception {
+    UUID id = UUID.fromString("55555555-5555-5555-5555-555555555555");
+    when(service.get(id)).thenThrow(new NotFoundException("Endpoint " + id + " not found"));
+    mvc.perform(get("/api/v1/endpoints/" + id))
+        .andExpect(status().isNotFound())
+        .andExpect(
+            content()
+                .string(
+                    "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,"
+                        + "\"detail\":\"Endpoint "
+                        + id
+                        + " not found\",\"instance\":\"/api/v1/endpoints/"
+                        + id
+                        + "\"}"));
+    mvc.perform(get("/api/v1/endpoints/not-a-uuid"))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            content()
+                .string(
+                    "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,"
+                        + "\"detail\":\"Failed to convert 'id' with value: 'not-a-uuid'\","
+                        + "\"instance\":\"/api/v1/endpoints/not-a-uuid\"}"));
+    mvc.perform(
+            post("/api/v1/endpoints")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"url\":\"not a url\",\"eventTypes\":[\"a.b\"]}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            content()
+                .string(
+                    "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,"
+                        + "\"detail\":\"Request validation failed.\","
+                        + "\"instance\":\"/api/v1/endpoints\","
+                        + "\"errors\":[{\"field\":\"url\",\"message\":\"must be a valid URL\"}]}"));
   }
 }
