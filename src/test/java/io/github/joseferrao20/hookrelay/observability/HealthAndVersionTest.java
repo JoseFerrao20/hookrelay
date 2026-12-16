@@ -69,7 +69,7 @@ class HealthAndVersionTest {
 
   @Test
   void infoShowsTheVersion() {
-    assertThat(get("/actuator/info", null).getBody()).contains("\"version\":\"0.2.0\"");
+    assertThat(get("/actuator/info", null).getBody()).contains("\"version\":\"0.3.0\"");
   }
 
   @Test
@@ -84,6 +84,6 @@ class HealthAndVersionTest {
         new ObjectMapper().readTree("{}"),
         List.of("whsec_test"));
     wm.verify(
-        postRequestedFor(urlEqualTo("/ua")).withHeader("User-Agent", equalTo("hookrelay/0.2.0")));
+        postRequestedFor(urlEqualTo("/ua")).withHeader("User-Agent", equalTo("hookrelay/0.3.0")));
   }
 }

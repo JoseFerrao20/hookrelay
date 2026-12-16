@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+Encryption key rotation. No API changes for existing endpoints, no schema
+migration; with no configuration change, behaviour is the same as 0.2.0.
+
 ### Added
 
 - Encryption key rotation (ADR-010): a keyring (`HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS`,
@@ -26,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade notes
 
+- Upgrading from 0.2.0 needs no migration and no configuration change.
 - Do not start 0.2.0 against a database that holds `v2:` secret values; its
   backfill would encrypt them again and webhook signatures would be wrong. To
   roll back, set the primary key to `v1`, re-encrypt until

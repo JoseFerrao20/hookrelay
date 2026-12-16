@@ -617,7 +617,7 @@ See the [deployment guide](docs/operations/deployment.md), including the
 production security checklist. Images are published to GHCR:
 
 ```bash
-docker pull ghcr.io/joseferrao20/hookrelay:0.2.0
+docker pull ghcr.io/joseferrao20/hookrelay:0.3.0
 ```
 
 ## Releases
@@ -646,7 +646,7 @@ an SBOM), and creates a GitHub Release from the CHANGELOG section.
 | E6 | Admin and replay | done |
 | E7 | Hardening and release | done |
 | E8 | Spring Boot 4 migration | done |
-| E9 | Encryption key rotation | current |
+| E9 | Encryption key rotation | done |
 
 ## Future work
 

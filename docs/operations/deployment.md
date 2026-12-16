@@ -6,7 +6,7 @@ How to run hookrelay in production. For local development see the
 ## Image
 
 ```bash
-docker pull ghcr.io/joseferrao20/hookrelay:0.2.0
+docker pull ghcr.io/joseferrao20/hookrelay:0.3.0
 ```
 
 Pin a version in production; `latest` moves. The image runs as user 10001,

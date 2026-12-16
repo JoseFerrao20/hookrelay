@@ -126,6 +126,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2c. CI drill step, ADR-010, runbook, README, deployment guide, CHANGELOG | ci-docs | e9/ci-docs | done | c3c62d2 | - (names checked against app code in integration) |
 | 3. Integration (feature/e9) | coordinator | feature/e9 | done | 302c776 | - (fixed backfill previous_secret clause + runbook notes; build, smoke, drill x2 green; see E9.md §8) |
 | 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | done | 45b4483 | Merged at the owner's request on green CI (build, smoke + key rotation drill, observability-config, image-scan). Next: owner decides on release 0.3.0 / next deliverable |
+| 5. Release v0.3.0 (version bump, CHANGELOG) | coordinator + owner | main | doing | - | Push bump, wait for green CI on main, then owner creates tag v0.3.0 + release in the GitHub UI (this session cannot push tags) |
 
 ## Resume protocol
 
