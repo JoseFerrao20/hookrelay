@@ -6,7 +6,7 @@ How to run hookrelay in production. For local development see the
 ## Image
 
 ```bash
-docker pull ghcr.io/joseferrao20/hookrelay:0.1.0
+docker pull ghcr.io/joseferrao20/hookrelay:0.2.0
 ```
 
 Pin a version in production; `latest` moves. The image runs as user 10001,
@@ -120,7 +120,7 @@ Retention also defines the idempotency window: after an event is deleted its
 - [ ] Image pinned to a version; CI image scan is green.
 - [ ] Key rotation plan: to rotate an API key, add the new key alongside the old
       one, move clients, then remove the old key and restart. The encryption
-      key has no rotation support in 0.1.0; plan a maintenance window and
+      key has no rotation support yet; plan a maintenance window and
       re-create secrets if it must change. Endpoint secrets rotate with
       `POST /api/v1/endpoints/{id}/secret/rotate`.
 - [ ] Rate limit, body limit and retention reviewed for your traffic.

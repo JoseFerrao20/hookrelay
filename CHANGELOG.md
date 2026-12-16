@@ -7,12 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+Spring Boot 4 migration. No API, webhook, schema or configuration changes.
+
 ### Changed
 
 - Upgraded to Spring Boot 4.2.0 and its library generation (Spring Framework 7,
   Spring Security 7, Hibernate 7, Jackson 3, Tomcat 11, Testcontainers 2,
   springdoc-openapi 3.3.0). Behaviour is unchanged: API, webhooks, database,
   RabbitMQ messages, configuration and metrics stay the same. See ADR-009.
+- Upgrading from 0.1.0 needs no migration and can be done as a rolling upgrade:
+  0.1.0 and 0.2.0 instances can share the database and the broker.
+- `/actuator/health` now lists its JSON fields in alphabetical order and the `ssl`
+  component reports `expiringChains` (Spring Boot 4 defaults).
 
 ### Fixed
 

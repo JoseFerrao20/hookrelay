@@ -402,7 +402,7 @@ rm -f "$BIG_FILE"
 HTTP_STATUS="$BIG_STATUS"
 expect_status 413
 
-step "21. anonymous health has no component details; /actuator/info shows version 0.1.0"
+step "21. anonymous health has no component details; /actuator/info shows version 0.2.0"
 HEALTH_STATUS="$(curl -sS -o "$BODY_FILE" -w '%{http_code}' "$BASE_URL/actuator/health")" \
   || fail "request failed: GET $BASE_URL/actuator/health"
 [ "$HEALTH_STATUS" = "200" ] || fail "expected HTTP 200 from /actuator/health but got $HEALTH_STATUS"
@@ -411,8 +411,8 @@ jq -e '.status == "UP" and (has("components") | not)' "$BODY_FILE" >/dev/null \
 INFO_STATUS="$(curl -sS -o "$BODY_FILE" -w '%{http_code}' "$BASE_URL/actuator/info")" \
   || fail "request failed: GET $BASE_URL/actuator/info"
 [ "$INFO_STATUS" = "200" ] || fail "expected HTTP 200 from /actuator/info but got $INFO_STATUS"
-jq -e '.build.version == "0.1.0"' "$BODY_FILE" >/dev/null \
-  || fail "expected /actuator/info build.version 0.1.0"
+jq -e '.build.version == "0.2.0"' "$BODY_FILE" >/dev/null \
+  || fail "expected /actuator/info build.version 0.2.0"
 
 step "22. delete all endpoints, then GET must be 404"
 for id in $FLAKY_ENDPOINT_ID $GONE_ENDPOINT_ID $RETRY_ENDPOINT_ID; do

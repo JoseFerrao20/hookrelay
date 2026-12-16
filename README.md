@@ -608,7 +608,7 @@ See the [deployment guide](docs/operations/deployment.md), including the
 production security checklist. Images are published to GHCR:
 
 ```bash
-docker pull ghcr.io/joseferrao20/hookrelay:0.1.0
+docker pull ghcr.io/joseferrao20/hookrelay:0.2.0
 ```
 
 ## Releases

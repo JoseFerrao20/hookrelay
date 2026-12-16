@@ -16,7 +16,7 @@ decision in your `docs/progress/<agent-name>.md`.
 | E5 — Observability | [`docs/contracts/E5.md`](contracts/E5.md) | merged |
 | E6 — Admin & replay | [`docs/contracts/E6.md`](contracts/E6.md) | merged |
 | E7 — Hardening & release | [`docs/contracts/E7.md`](contracts/E7.md) | merged, released as v0.1.0 |
-| E8 — Spring Boot 4 migration | [`docs/contracts/E8.md`](contracts/E8.md) | in progress (overrides §1 versions) |
+| E8 — Spring Boot 4 migration | [`docs/contracts/E8.md`](contracts/E8.md) | merged, released as v0.2.0 (pending the owner's tag) |
 
 E0 scope note: no business logic, REST endpoints (other than Actuator) or data
 schema. That is E1.
@@ -26,11 +26,11 @@ schema. That is E1.
 | Item | Version | Notes |
 |------|---------|-------|
 | Java | **21** (Temurin) | Gradle toolchain `JavaLanguageVersion.of(21)` |
-| Spring Boot | **3.5.16** | Latest stable 3.x at time of writing |
+| Spring Boot | **4.2.0** | Since E8 (was 3.5.16); see ADR-009 |
 | Spring dependency management plugin | **1.1.7** | `io.spring.dependency-management` |
-| Gradle | **8.14.7** via wrapper | Kotlin DSL (`*.gradle.kts`). Always use `./gradlew`, never a system Gradle |
-| Spotless Gradle plugin | **8.11.0** | `com.diffplug.spotless` |
-| google-java-format | latest that works with Spotless 8.11.0 on JDK 21 | Pin the exact version in `build.gradle.kts` |
+| Gradle | **8.14.9** via wrapper | Kotlin DSL (`*.gradle.kts`). Always use `./gradlew`, never a system Gradle |
+| Spotless Gradle plugin | **8.12.0** | `com.diffplug.spotless` |
+| google-java-format | latest that works with the pinned Spotless on JDK 21 | Pin the exact version in `build.gradle.kts` (1.28.0) |
 | Testcontainers | managed by the Spring Boot BOM | Do not override unless it fails; if so, record why |
 | PostgreSQL image | `postgres:16` | Same tag in compose and tests |
 | RabbitMQ image | `rabbitmq:3-management` | Same tag in compose and tests |

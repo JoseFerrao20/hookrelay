@@ -30,7 +30,7 @@ RUN set -eux; \
 # ---- Runtime stage ----
 FROM alpine:3.24.4
 
-ARG VERSION=0.1.0
+ARG VERSION=0.2.0
 LABEL org.opencontainers.image.title="hookrelay" \
       org.opencontainers.image.description="Reliable webhook delivery service" \
       org.opencontainers.image.source="https://github.com/joseferrao20/hookrelay" \

@@ -103,7 +103,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E7 — Hardening & release" | coordinator | feature/e7 | done | f6182fd | Merged on green CI (build, smoke, observability-config, image-scan) |
 | 5. Tag v0.1.0 + release | owner + coordinator | main | done | 58cce07 | Released: https://github.com/JoseFerrao20/hookrelay/releases/tag/v0.1.0 (owner published via GitHub UI; release.yml green, ghcr.io/joseferrao20/hookrelay:0.1.0 + latest, digest sha256:58dacc2d…) |
 
-## E8 — Spring Boot 4 migration (PR https://github.com/JoseFerrao20/hookrelay/pull/25)
+## E8 — Spring Boot 4 migration (PR https://github.com/JoseFerrao20/hookrelay/pull/25, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -113,7 +113,8 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2b. Dockerfile jlink check, image-check script + make target | local-infra | e8/local-infra | done | 4976c37 | - (Boot 4 image verified in integration: 153 MB, same 26 modules) |
 | 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | done | 1bda670 | - (image-scan with empty .trivyignore checked in integration) |
 | 3. Integration (feature/e8) | coordinator | feature/e8 | done | 38e8dda | - (fixed: problem detail instance, surrogate escaping, field error order; see E8.md §8) |
-| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | done | 38e8dda | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/25 (CI green: build, smoke, observability-config, image-scan with empty .trivyignore) |
+| 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | done | eaa484a | Merged at the owner's request (CI green: build, smoke, observability-config, image-scan with empty .trivyignore) |
+| 5. Release v0.2.0 (version bump, CHANGELOG) | coordinator | main | doing | - | Push bump, wait for green CI on main, then owner creates tag v0.2.0 + release (this session cannot push tags) |
 
 ## Resume protocol
 
