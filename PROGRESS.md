@@ -124,8 +124,8 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2a. Keyring, v2 format, startup check, admin encryption API, gauge, tests | app-skeleton | e9/app-skeleton | done | 3768820 | - (no @Version on Endpoint: concurrent JPA update may write back old ciphertext, still decryptable; re-run reencrypt) |
 | 2b. Compose/env vars, key-rotation drill script + make target | local-infra | e9/local-infra | done | 623b1a5 | - (drill not yet run end to end: run it twice against the app branch in integration) |
 | 2c. CI drill step, ADR-010, runbook, README, deployment guide, CHANGELOG | ci-docs | e9/ci-docs | done | c3c62d2 | - (names checked against app code in integration) |
-| 3. Integration (feature/e9) | coordinator | feature/e9 | doing | - | Merge 2a-2c, run build + smoke + drill twice |
-| 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | todo | - | Open after integration is green |
+| 3. Integration (feature/e9) | coordinator | feature/e9 | done | 302c776 | - (fixed backfill previous_secret clause + runbook notes; build, smoke, drill x2 green; see E9.md §8) |
+| 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | doing | - | PR open; wait for CI (build, smoke + drill, observability-config, image-scan), then owner review |
 
 ## Resume protocol
 
