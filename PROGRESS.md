@@ -114,7 +114,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2c. ADR-009, ADR-008 addendum, .trivyignore cleanup, dependabot, README, CHANGELOG | ci-docs | e8/ci-docs | done | 1bda670 | - (image-scan with empty .trivyignore checked in integration) |
 | 3. Integration (feature/e8) | coordinator | feature/e8 | done | 38e8dda | - (fixed: problem detail instance, surrogate escaping, field error order; see E8.md §8) |
 | 4. PR "E8 — Spring Boot 4 migration" | coordinator | feature/e8 | done | eaa484a | Merged at the owner's request (CI green: build, smoke, observability-config, image-scan with empty .trivyignore) |
-| 5. Release v0.2.0 (version bump, CHANGELOG) | coordinator | main | doing | - | Push bump, wait for green CI on main, then owner creates tag v0.2.0 + release (this session cannot push tags) |
+| 5. Release v0.2.0 (version bump, CHANGELOG) | coordinator + owner | main | doing | 24d1b97 | CI green on 24d1b97; tag push refused here (403). Owner creates tag v0.2.0 on 24d1b97 + release in the GitHub UI, then coordinator validates release.yml and GHCR |
 
 ## Resume protocol
 
