@@ -1,4 +1,4 @@
-.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs image-check key-rotation-drill help
+.PHONY: loadtest up down logs ps app clean run smoke build format up-all down-all up-obs down-obs image-check key-rotation-drill api-keys-check help
 
 help:
 	@echo "Targets:"
@@ -7,6 +7,7 @@ help:
 	@echo "  up-obs / down-obs        full stack plus Prometheus, Grafana, Jaeger"
 	@echo "  smoke                    end-to-end smoke test (needs make up-all)"
 	@echo "  key-rotation-drill       encryption key rotation drill (needs make up-all)"
+	@echo "  api-keys-check           database API keys end-to-end check (needs make up-all)"
 	@echo "  loadtest                 k6 ingest load test"
 	@echo "  image-check              size and readiness check of hookrelay:local"
 	@echo "  build / format / run     Gradle build, spotless, bootRun"
@@ -22,6 +23,10 @@ smoke:
 # Full rotation against the running stack (make up-all); restarts only the app container.
 key-rotation-drill:
 	./scripts/key-rotation-drill.sh
+
+# Database API keys: create, use, restart, revoke, expire, audit, metrics (make up-all first).
+api-keys-check:
+	./scripts/api-keys-check.sh
 
 build:
 	./gradlew build
