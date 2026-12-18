@@ -133,10 +133,10 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
 | 1. E10 contract (docs/contracts/E10.md) | coordinator | main | done | e56dac1 | - |
-| 2a. api_keys table, auth from DB + cache, admin API, audit, gauge, startup check, tests | app-skeleton | e10/app-skeleton | doing | - | Agent running |
+| 2a. api_keys table, auth from DB + cache, admin API, audit, gauge, startup check, tests | app-skeleton | e10/app-skeleton | done | 6dfca84 | - (plain JDBC for api_keys; hand-written cache; TestRestTemplate retries 429, rate-limit test uses java.net.http) |
 | 2b. Compose/env var, api-keys-check script + make target | local-infra | e10/local-infra | done | ce82139 | - (check not yet run against the app: run smoke + api-keys-check x2 + drill in integration) |
 | 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | done | f50c4c3 | - (docs written from the contract; check names against app code in integration) |
-| 3. Integration (feature/e10) | coordinator | feature/e10 | todo | - | After 2a-2c: merge, build, smoke, api-keys-check x2, drill, 0.3.0 rollback check |
+| 3. Integration (feature/e10) | coordinator | feature/e10 | doing | - | After 2a-2c: merge, build, smoke, api-keys-check x2, drill, 0.3.0 rollback check |
 | 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | todo | - | - |
 
 ## Resume protocol
