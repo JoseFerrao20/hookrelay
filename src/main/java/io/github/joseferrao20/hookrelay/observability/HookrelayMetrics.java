@@ -48,7 +48,9 @@ public class HookrelayMetrics {
           "endpoint.recover",
           "dlq.redrive",
           "dlq.purge",
-          "encryption.reencrypt");
+          "encryption.reencrypt",
+          "api_key.create",
+          "api_key.revoke");
 
   private final MeterRegistry registry;
   private final Timer latency;
@@ -107,7 +109,10 @@ public class HookrelayMetrics {
     payloadTooLarge.increment();
   }
 
-  /** The key name comes from configuration, so the tag has a small fixed set of values. */
+  /**
+   * The key name comes from configuration or from the {@code api_keys} table, so the tag has one
+   * value per key ever created, revoked keys included.
+   */
   public void apiRateLimited(String keyName) {
     Counter.builder("hookrelay.api.rate_limited")
         .tag("key", keyName)

@@ -249,3 +249,27 @@ Branch: e9/app-skeleton
 
 ### Problems
 - A first full build failed in many Testcontainers tests while the Docker daemon was down; the re-run was green.
+
+## E10
+
+Branch: e10/app-skeleton
+
+| Task | Status | Last commit | Next action |
+|------|--------|-------------|-------------|
+| Config rules, V6 migration, key material, repository, service, controller | done | see git log | - |
+| Authentication (config first, DB with cache, last_used_at), startup check | done | see git log | - |
+| Audit, gauge, metrics comment | done | see git log | - |
+| Tests (section 3.8) | in progress | - | write unit + integration tests |
+
+### Decisions
+- Plain JDBC (`ApiKeyRepository`) instead of JPA for `api_keys`: avoids Hibernate schema validation trouble with `CHAR(64)`; schema is exactly as in the contract.
+- The "at least one configuration key" and negative-TTL rules are enforced in the `SecurityProperties` constructor (binding time); blank TTL binds to null and becomes 10s there. `@NotEmpty` removed from `apiKeys` (now `@DefaultValue` empty list).
+- Startup check (`ApiKeyStartupCheck`) is called from `SecretBackfill` right after `EncryptionKeyCheck`, for the same timing.
+- Hand-written cache (synchronized LinkedHashMap, 10,000 entries, FIFO eviction); TTL measured with the injected `Clock`. Revoked rows are cached as misses. Eviction on local revoke happens before and after commit.
+- `last_used_at`: in-memory 60 s throttle per key plus the conditional UPDATE; runs in the filter, outside any transaction, errors swallowed.
+- `SecurityConfig` takes `ObjectProvider<ApiKeyLookup>`, so `@WebMvcTest` slices without the bean keep working.
+- JSON nulls are written (the global `use-jackson2-defaults` setting), like the other responses.
+- Response `state` filter and `role` filter use enum request params; invalid values give 400.
+
+### Problems
+- None yet.

@@ -1,5 +1,6 @@
 package io.github.joseferrao20.hookrelay.endpoint;
 
+import io.github.joseferrao20.hookrelay.apikey.ApiKeyStartupCheck;
 import io.github.joseferrao20.hookrelay.common.SecretCipher;
 import io.github.joseferrao20.hookrelay.encryption.EncryptionKeyCheck;
 import java.util.List;
@@ -26,11 +27,17 @@ public class SecretBackfill implements SmartInitializingSingleton {
   private final JdbcTemplate jdbc;
   private final SecretCipher cipher;
   private final EncryptionKeyCheck keyCheck;
+  private final ApiKeyStartupCheck apiKeyCheck;
 
-  public SecretBackfill(JdbcTemplate jdbc, SecretCipher cipher, EncryptionKeyCheck keyCheck) {
+  public SecretBackfill(
+      JdbcTemplate jdbc,
+      SecretCipher cipher,
+      EncryptionKeyCheck keyCheck,
+      ApiKeyStartupCheck apiKeyCheck) {
     this.jdbc = jdbc;
     this.cipher = cipher;
     this.keyCheck = keyCheck;
+    this.apiKeyCheck = apiKeyCheck;
   }
 
   @Override
@@ -40,6 +47,7 @@ public class SecretBackfill implements SmartInitializingSingleton {
       log.info("Encrypted {} plaintext endpoint secret value(s)", rows);
     }
     keyCheck.verify();
+    apiKeyCheck.verify();
   }
 
   /** Returns the number of columns encrypted. */

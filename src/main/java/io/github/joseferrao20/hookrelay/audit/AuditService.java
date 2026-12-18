@@ -36,6 +36,8 @@ public class AuditService {
   public static final String DLQ_REDRIVE = "dlq.redrive";
   public static final String DLQ_PURGE = "dlq.purge";
   public static final String ENCRYPTION_REENCRYPT = "encryption.reencrypt";
+  public static final String API_KEY_CREATE = "api_key.create";
+  public static final String API_KEY_REVOKE = "api_key.revoke";
 
   private static final String SYSTEM_ACTOR = "system";
 
