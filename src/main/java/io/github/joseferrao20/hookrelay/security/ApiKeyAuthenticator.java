@@ -1,12 +1,16 @@
 package io.github.joseferrao20.hookrelay.security;
 
+import io.github.joseferrao20.hookrelay.apikey.ApiKeyLookup;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Optional;
 
-/** Checks API keys against SHA-256 digests; the plaintext keys are not kept in memory. */
+/**
+ * Checks API keys against SHA-256 digests; the plaintext keys are not kept in memory. Configuration
+ * keys come first, then database keys.
+ */
 public class ApiKeyAuthenticator {
 
   /** Who a valid key belongs to. */
@@ -15,8 +19,15 @@ public class ApiKeyAuthenticator {
   private record Digest(byte[] digest, Principal principal) {}
 
   private final List<Digest> digests;
+  private final ApiKeyLookup databaseKeys;
 
   public ApiKeyAuthenticator(List<ApiKeys.Entry> entries) {
+    this(entries, null);
+  }
+
+  /** {@code databaseKeys} may be null: then only configuration keys authenticate. */
+  public ApiKeyAuthenticator(List<ApiKeys.Entry> entries, ApiKeyLookup databaseKeys) {
+    this.databaseKeys = databaseKeys;
     this.digests =
         entries.stream()
             .map(e -> new Digest(sha256(e.key()), new Principal(e.name(), e.admin())))
@@ -35,7 +46,10 @@ public class ApiKeyAuthenticator {
         match = d.principal();
       }
     }
-    return Optional.ofNullable(match);
+    if (match != null) {
+      return Optional.of(match);
+    }
+    return databaseKeys == null ? Optional.empty() : databaseKeys.authenticate(candidate);
   }
 
   private static byte[] sha256(String value) {

@@ -65,6 +65,8 @@ services:
       # Key rotation (E9): optional keyring and primary key id; empty means unset (see docs/runbooks/EncryptionKeyRotation.md).
       HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS: ${HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS:-}
       HOOKRELAY_SECURITY_SECRET_ENCRYPTION_PRIMARY_KEY_ID: ${HOOKRELAY_SECURITY_SECRET_ENCRYPTION_PRIMARY_KEY_ID:-}
+      # API keys in the database (E10): how long an instance caches a database key lookup; empty means the app default (10s), 0 disables the cache.
+      HOOKRELAY_SECURITY_API_KEY_CACHE_TTL: ${HOOKRELAY_SECURITY_API_KEY_CACHE_TTL:-}
       HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS: ${HOOKRELAY_SECURITY_SSRF_ALLOWED_HOSTS:-webhook-sink}
       # Limits, fairness and retention (E7).
       HOOKRELAY_LIMITS_API_RATE: ${HOOKRELAY_LIMITS_API_RATE:-100}

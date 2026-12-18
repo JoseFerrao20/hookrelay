@@ -53,6 +53,8 @@ jobs:
         run: scripts/smoke-test.sh
       - name: Key rotation drill
         run: scripts/key-rotation-drill.sh
+      - name: API keys check
+        run: scripts/api-keys-check.sh
       - name: Show logs on failure
         if: failure()
         run: docker compose --profile app --profile sink logs
