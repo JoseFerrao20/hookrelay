@@ -259,7 +259,7 @@ Branch: e10/app-skeleton
 | Config rules, V6 migration, key material, repository, service, controller | done | see git log | - |
 | Authentication (config first, DB with cache, last_used_at), startup check | done | see git log | - |
 | Audit, gauge, metrics comment | done | see git log | - |
-| Tests (section 3.8) | in progress | - | write unit + integration tests |
+| Tests (section 3.8) | done | see git log | - |
 
 ### Decisions
 - Plain JDBC (`ApiKeyRepository`) instead of JPA for `api_keys`: avoids Hibernate schema validation trouble with `CHAR(64)`; schema is exactly as in the contract.
@@ -271,5 +271,10 @@ Branch: e10/app-skeleton
 - JSON nulls are written (the global `use-jackson2-defaults` setting), like the other responses.
 - Response `state` filter and `role` filter use enum request params; invalid values give 400.
 
+- Tests: no existing test or expected value was changed (the new config rules live in a new `SecurityPropertiesApiKeysTest`; `SecurityPropertiesTest` is untouched). New: ApiKeyMaterialTest, ApiKeyApiIntegrationTest, ApiKeyCacheIntegrationTest (manual clock, TTL 3h), ApiKeyNoCacheIntegrationTest (TTL 0), ApiKeyRateLimitIntegrationTest, ApiKeyStartupCheckTest (own containers).
+
+### Verification
+- `./gradlew build` green (spotless, all tests, bootJar).
+
 ### Problems
-- None yet.
+- Apache HttpClient behind `TestRestTemplate` retries 429 using `Retry-After`; the rate limit test uses `java.net.http.HttpClient` instead.
