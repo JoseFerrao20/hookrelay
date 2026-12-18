@@ -137,7 +137,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2b. Compose/env var, api-keys-check script + make target | local-infra | e10/local-infra | done | ce82139 | - (check not yet run against the app: run smoke + api-keys-check x2 + drill in integration) |
 | 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | done | f50c4c3 | - (docs written from the contract; check names against app code in integration) |
 | 3. Integration (feature/e10) | coordinator | feature/e10 | done | 5ce8de1 | - (fixed api-keys-check step 7 actor; build 293 tests, smoke, check x2, drill, 0.3.0 rollback green; see E10.md §8) |
-| 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | doing | - | Wait for CI on https://github.com/JoseFerrao20/hookrelay/pull/29, then owner review/merge |
+| 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | done | 93d090e | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/29 (CI green: build, smoke + drill + API keys check, observability-config, image-scan) |
 
 ## Resume protocol
 
