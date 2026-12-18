@@ -99,3 +99,5 @@ OpenAPI and Swagger UI paths stay public. Failures return `401` with
 - API keys have no scopes, and revoking one needs a redeploy. Database-managed
   keys, scopes and a key management API are follow-ups (E6/E7), as are rate
   limiting and payload size limits (E7).
+
+Addendum (E10): API keys in the database: see ADR-011.
