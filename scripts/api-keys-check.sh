@@ -198,15 +198,20 @@ sleep 7
 request "$EXP_KEY" GET "$API/endpoints"
 expect_status 401
 
-step "7. audit: api_key.create and api_key.revoke carry this run's keys, actor admin"
-for pair in "api_key.create:$API_ID" "api_key.create:$ADMIN_ID" "api_key.create:$EXP_ID" "api_key.revoke:$API_ID"; do
-  action="${pair%%:*}"
-  id="${pair#*:}"
+# Creates ran with the configuration admin key (actor "admin"); step 5 revoked with this run's
+# database admin key, so that entry's actor is the database key's name.
+step "7. audit: api_key.create (actor admin) and api_key.revoke (actor $NAME_ADMIN) for this run's keys"
+for triple in "api_key.create:$API_ID:admin" "api_key.create:$ADMIN_ID:admin" \
+  "api_key.create:$EXP_ID:admin" "api_key.revoke:$API_ID:$NAME_ADMIN"; do
+  action="${triple%%:*}"
+  rest="${triple#*:}"
+  id="${rest%%:*}"
+  actor="${rest#*:}"
   request "$CONFIG_ADMIN_KEY" GET "$API/admin/audit?action=$action&targetId=$id"
   expect_status 200
-  jq -e --arg a "$action" --arg id "$id" \
-    '[.content[] | select(.action == $a and .targetType == "api_key" and .targetId == $id and .actor == "admin")] | length == 1' \
-    "$BODY_FILE" >/dev/null || fail "audit has no single '$action' entry for key $id with actor admin"
+  jq -e --arg a "$action" --arg id "$id" --arg actor "$actor" \
+    '[.content[] | select(.action == $a and .targetType == "api_key" and .targetId == $id and .actor == $actor)] | length == 1' \
+    "$BODY_FILE" >/dev/null || fail "audit has no single '$action' entry for key $id with actor $actor"
   grep -q 'hrk_' "$BODY_FILE" && fail "an audit entry contains key material"
 done
 step "8. metrics: hookrelay_api_keys{state=\"active\"} is present"
