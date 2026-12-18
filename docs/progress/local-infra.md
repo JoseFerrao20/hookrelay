@@ -202,3 +202,22 @@ Branch: e9/local-infra
 ### Verification (E9)
 - shellcheck clean; `docker compose config` valid; the `!reset null` override removes the legacy key and passes the new variables (checked with `docker compose config`).
 - origin/e9/app-skeleton had no app code yet (same commit as main), so the drill was not run end to end: verify against the app branch in integration (`make up-all && make smoke && make key-rotation-drill`, twice).
+
+## E10
+
+Branch: e10/local-infra
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| compose + `.env.example` (`HOOKRELAY_SECURITY_API_KEY_CACHE_TTL`) | done | see git log | - |
+| `scripts/api-keys-check.sh`, `make api-keys-check`, `make help` | done (shellcheck clean) | see git log | - |
+| Run the check against the app branch | todo | - | verify against the app branch in integration (`make up-all && make smoke && make api-keys-check` twice, then `make key-rotation-drill`) |
+
+### Decisions
+- Helpers are not factored into `scripts/lib`: `smoke-test.sh` and the drill are untouched, so they behave identically.
+- Names are `check-<epoch>-<4 hex>-a|m|x` (at most 28 characters).
+- Every output line goes through a filter that masks `hrk_...` values, including failure bodies.
+- Audit step filters by `action` and `targetId`, so it does not depend on paging; it asserts exactly one `api_key.revoke` row for the API key after the double revoke.
+- The metric is polled for up to 40s because `MetricsSampler` runs on an interval; skipped with a note if `/actuator/prometheus` is not HTTP 200.
+- The ADMIN key is revoked by the configuration admin key in step 9 and must then get 401. The cleanup trap also revokes all three keys and deletes the endpoint on failure.
+- `image-check.sh` is unchanged (it does not need the new variable).
