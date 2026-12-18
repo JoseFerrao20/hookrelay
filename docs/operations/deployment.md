@@ -22,8 +22,9 @@ listens on 8080 and has a `wget` healthcheck on `/actuator/health`.
 
 | Variable | Notes |
 |----------|-------|
-| `HOOKRELAY_SECURITY_API_KEYS` | `name:key,name:key`; each key at least 32 characters |
+| `HOOKRELAY_SECURITY_API_KEYS` | `name:key,name:key`; each key at least 32 characters; optional when the admin list is set |
 | `HOOKRELAY_SECURITY_ADMIN_API_KEYS` | admin keys, same format; separate from the API keys |
+| `HOOKRELAY_SECURITY_API_KEY_CACHE_TTL` | how long an instance caches a database key lookup (default `10s`; `0` disables the cache) |
 | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEY` | Base64 of 32 random bytes; the legacy key (id `v1`), optional when the next variable is set |
 | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_KEYS` | `id:base64,id:base64`; extra encryption keys for rotation (default empty) |
 | `HOOKRELAY_SECURITY_SECRET_ENCRYPTION_PRIMARY_KEY_ID` | id of the key that encrypts new values (default `v1`) |
@@ -120,8 +121,9 @@ Retention also defines the idempotency window: after an event is deleted its
 - [ ] Container runs as the non-root user with a read-only root filesystem where
       possible.
 - [ ] Image pinned to a version; CI image scan is green.
-- [ ] Key rotation plan: to rotate an API key, add the new key alongside the old
-      one, move clients, then remove the old key and restart. The encryption
+- [ ] Key rotation plan: API keys are created, rotated and revoked at runtime;
+      see the [ApiKeyManagement runbook](../runbooks/ApiKeyManagement.md). Keep one
+      configuration admin key as break-glass access. The encryption
       key rotates online: see the
       [EncryptionKeyRotation runbook](../runbooks/EncryptionKeyRotation.md). Endpoint secrets rotate with
       `POST /api/v1/endpoints/{id}/secret/rotate`.
@@ -130,4 +132,8 @@ Retention also defines the idempotency window: after an event is deleted its
 - [ ] Upgrading from 0.2.0: read the rollback note in the
       [EncryptionKeyRotation runbook](../runbooks/EncryptionKeyRotation.md). 0.2.0 must
       not start against a database that holds `v2:` secret values.
+- [ ] Upgrading to the version with database API keys: migration V6 adds the
+      `api_keys` table. Create database keys only after every instance runs this
+      version; 0.3.0 instances reject them. Rolling back to 0.3.0 is possible:
+      database keys stop working, configuration keys keep working.
 - [ ] Alerts routed to an on-call channel.

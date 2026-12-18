@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+API keys in the database. With no configuration change and no database key,
+behaviour is the same as 0.3.0.
+
+### Added
+
+- API keys stored in the database (ADR-011): server-generated `hrk_` keys, only a
+  SHA-256 hash stored, shown once on creation. Admin API under
+  `/api/v1/admin/api-keys` (create, list, read, revoke). Revocation and expiry
+  need no restart.
+- `HOOKRELAY_SECURITY_API_KEY_CACHE_TTL` (default `10s`, `0` disables).
+- Gauge `hookrelay_api_keys{state}`.
+- Audit actions `api_key.create` and `api_key.revoke`.
+- Startup check: the app refuses to start if a configuration key name or key is
+  also in the database.
+- Runbook `ApiKeyManagement` and the check (`make api-keys-check`, also run in CI).
+
+### Changed
+
+- `HOOKRELAY_SECURITY_API_KEYS` is optional when
+  `HOOKRELAY_SECURITY_ADMIN_API_KEYS` is set. At least one configuration key is
+  still required.
+- The `key` tag of `hookrelay_api_rate_limited_total` now has one value per key,
+  database keys included.
+
+### Upgrade notes
+
+- Migration V6 adds the `api_keys` table.
+- Create database keys only after every instance is upgraded; 0.3.0 instances
+  reject them.
+- Rollback to 0.3.0 is possible: it starts against the V6 schema, database keys
+  stop working, configuration keys keep working. Upgrading again brings the
+  database keys back.
+
 ## [0.3.0] - 2026-12-16
 
 Encryption key rotation. No API changes for existing endpoints, no schema
