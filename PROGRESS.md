@@ -128,6 +128,17 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | done | 45b4483 | Merged at the owner's request on green CI (build, smoke + key rotation drill, observability-config, image-scan). Next: owner decides on release 0.3.0 / next deliverable |
 | 5. Release v0.3.0 (version bump, CHANGELOG) | coordinator + owner | main | done | 8c14c43 | Released: tag v0.3.0 on 8c14c43 (owner, GitHub UI); release.yml run 49855706277 green; ghcr.io/joseferrao20/hookrelay:0.3.0 = :latest (sha256:a29137d3…), notes from CHANGELOG. Next: owner picks the next deliverable |
 
+## E10 — API keys in the database (scope chosen by the owner)
+
+| Task | Owner | Branch | Status | Last commit | Next action |
+|------|-------|--------|--------|-------------|-------------|
+| 1. E10 contract (docs/contracts/E10.md) | coordinator | main | done | - | - |
+| 2a. api_keys table, auth from DB + cache, admin API, audit, gauge, startup check, tests | app-skeleton | e10/app-skeleton | todo | - | Launch agent |
+| 2b. Compose/env var, api-keys-check script + make target | local-infra | e10/local-infra | todo | - | Launch agent |
+| 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | todo | - | Launch agent |
+| 3. Integration (feature/e10) | coordinator | feature/e10 | todo | - | After 2a-2c: merge, build, smoke, api-keys-check x2, drill, 0.3.0 rollback check |
+| 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | todo | - | - |
+
 ## Resume protocol
 
 1. Read this file and `docs/progress/*.md`.

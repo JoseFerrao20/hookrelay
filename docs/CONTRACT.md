@@ -18,6 +18,7 @@ decision in your `docs/progress/<agent-name>.md`.
 | E7 — Hardening & release | [`docs/contracts/E7.md`](contracts/E7.md) | merged, released as v0.1.0 |
 | E8 — Spring Boot 4 migration | [`docs/contracts/E8.md`](contracts/E8.md) | merged, released as v0.2.0 |
 | E9 — Encryption key rotation | [`docs/contracts/E9.md`](contracts/E9.md) | merged, released as v0.3.0 |
+| E10 — API keys in the database | [`docs/contracts/E10.md`](contracts/E10.md) | in progress |
 
 E0 scope note: no business logic, REST endpoints (other than Actuator) or data
 schema. That is E1.
