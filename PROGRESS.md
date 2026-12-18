@@ -132,7 +132,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
-| 1. E10 contract (docs/contracts/E10.md) | coordinator | main | done | - | - |
+| 1. E10 contract (docs/contracts/E10.md) | coordinator | main | done | e56dac1 | - |
 | 2a. api_keys table, auth from DB + cache, admin API, audit, gauge, startup check, tests | app-skeleton | e10/app-skeleton | todo | - | Launch agent |
 | 2b. Compose/env var, api-keys-check script + make target | local-infra | e10/local-infra | todo | - | Launch agent |
 | 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | todo | - | Launch agent |
