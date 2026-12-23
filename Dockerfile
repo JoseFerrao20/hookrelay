@@ -28,7 +28,7 @@ RUN set -eux; \
     /opt/jre/bin/java --list-modules | wc -l
 
 # ---- Runtime stage ----
-FROM alpine:3.24.4
+FROM alpine:3.25.1
 
 ARG VERSION=0.3.0
 LABEL org.opencontainers.image.title="hookrelay" \
