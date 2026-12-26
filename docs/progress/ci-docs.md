@@ -169,3 +169,20 @@ Branch: e9/ci-docs
 
 ### Problems
 - none
+
+## E10
+
+Branch: e10/ci-docs
+
+| Task | Status (todo/doing/done) | Last commit | Next action |
+|------|--------------------------|-------------|-------------|
+| CI step API keys check | done | see git log | - |
+| ADR-011, ADR-005 addendum, runbook | done | see git log | - |
+| deployment guide, README, CHANGELOG | done | see git log | - |
+
+### Decisions
+- Docs follow E10.md §2-§3.10; not verified against the app code (built in parallel).
+- ADR-011 dated 2026-12-18. Job timeout unchanged; step duration not measured.
+
+### Problems
+- none

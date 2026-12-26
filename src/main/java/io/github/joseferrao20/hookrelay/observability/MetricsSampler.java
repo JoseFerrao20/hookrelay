@@ -41,6 +41,9 @@ public class MetricsSampler {
   private final AtomicLong oldestDueAgeSeconds = new AtomicLong();
   private final AtomicLong workQueue = new AtomicLong();
   private final AtomicLong dlq = new AtomicLong();
+  private final AtomicLong keysActive = new AtomicLong();
+  private final AtomicLong keysExpired = new AtomicLong();
+  private final AtomicLong keysRevoked = new AtomicLong();
 
   public MetricsSampler(
       MeterRegistry registry,
@@ -63,6 +66,15 @@ public class MetricsSampler {
     Gauge.builder("hookrelay.deliveries.oldest.due.age", oldestDueAgeSeconds, AtomicLong::get)
         .baseUnit("seconds")
         .register(registry);
+    Gauge.builder("hookrelay.api_keys", keysActive, AtomicLong::get)
+        .tag("state", "active")
+        .register(registry);
+    Gauge.builder("hookrelay.api_keys", keysExpired, AtomicLong::get)
+        .tag("state", "expired")
+        .register(registry);
+    Gauge.builder("hookrelay.api_keys", keysRevoked, AtomicLong::get)
+        .tag("state", "revoked")
+        .register(registry);
     Gauge.builder("hookrelay.queue.messages", workQueue, AtomicLong::get)
         .tag("queue", "work")
         .register(registry);
@@ -75,6 +87,7 @@ public class MetricsSampler {
   public void sample() {
     sampleDatabase();
     sampleEncryption();
+    sampleApiKeys();
     sampleQueue(DispatchConfig.QUEUE, workQueue);
     sampleQueue(DispatchConfig.DLQ, dlq);
   }
@@ -109,6 +122,29 @@ public class MetricsSampler {
           now);
     } catch (RuntimeException e) {
       log.debug("Could not sample delivery gauges: {}", e.toString());
+    }
+  }
+
+  private void sampleApiKeys() {
+    try {
+      Timestamp now = Timestamp.from(clock.instant());
+      jdbc.query(
+          """
+          SELECT count(*) FILTER (WHERE revoked_at IS NULL
+                                    AND (expires_at IS NULL OR expires_at > ?)) AS active,
+                 count(*) FILTER (WHERE revoked_at IS NULL AND expires_at <= ?) AS expired,
+                 count(*) FILTER (WHERE revoked_at IS NOT NULL) AS revoked
+            FROM api_keys
+          """,
+          rs -> {
+            keysActive.set(rs.getLong("active"));
+            keysExpired.set(rs.getLong("expired"));
+            keysRevoked.set(rs.getLong("revoked"));
+          },
+          now,
+          now);
+    } catch (RuntimeException e) {
+      log.debug("Could not sample API key gauge: {}", e.toString());
     }
   }
 

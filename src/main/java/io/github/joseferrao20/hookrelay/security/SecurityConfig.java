@@ -1,8 +1,10 @@
 package io.github.joseferrao20.hookrelay.security;
 
+import io.github.joseferrao20.hookrelay.apikey.ApiKeyLookup;
 import io.github.joseferrao20.hookrelay.limits.ApiRateLimiter;
 import io.github.joseferrao20.hookrelay.limits.RateLimitFilter;
 import io.github.joseferrao20.hookrelay.observability.HookrelayMetrics;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,9 +36,12 @@ public class SecurityConfig {
       SecurityProperties props,
       ObjectMapper mapper,
       ApiRateLimiter limiter,
-      HookrelayMetrics metrics)
+      HookrelayMetrics metrics,
+      ObjectProvider<ApiKeyLookup> databaseKeys)
       throws Exception {
-    ApiKeyAuthFilter filter = new ApiKeyAuthFilter(new ApiKeyAuthenticator(props.keyEntries()));
+    ApiKeyAuthFilter filter =
+        new ApiKeyAuthFilter(
+            new ApiKeyAuthenticator(props.keyEntries(), databaseKeys.getIfAvailable()));
     http.csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .formLogin(AbstractHttpConfigurer::disable)
