@@ -128,7 +128,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 4. PR "E9 — Encryption key rotation" | coordinator | feature/e9 | done | 45b4483 | Merged at the owner's request on green CI (build, smoke + key rotation drill, observability-config, image-scan). Next: owner decides on release 0.3.0 / next deliverable |
 | 5. Release v0.3.0 (version bump, CHANGELOG) | coordinator + owner | main | done | 8c14c43 | Released: tag v0.3.0 on 8c14c43 (owner, GitHub UI); release.yml run 49855706277 green; ghcr.io/joseferrao20/hookrelay:0.3.0 = :latest (sha256:a29137d3…), notes from CHANGELOG. Next: owner picks the next deliverable |
 
-## E10 — API keys in the database (PR https://github.com/JoseFerrao20/hookrelay/pull/29)
+## E10 — API keys in the database (PR https://github.com/JoseFerrao20/hookrelay/pull/29, merged)
 
 | Task | Owner | Branch | Status | Last commit | Next action |
 |------|-------|--------|--------|-------------|-------------|
@@ -137,7 +137,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2b. Compose/env var, api-keys-check script + make target | local-infra | e10/local-infra | done | ce82139 | - (check not yet run against the app: run smoke + api-keys-check x2 + drill in integration) |
 | 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | done | f50c4c3 | - (docs written from the contract; check names against app code in integration) |
 | 3. Integration (feature/e10) | coordinator | feature/e10 | done | 5ce8de1 | - (fixed api-keys-check step 7 actor; build 293 tests, smoke, check x2, drill, 0.3.0 rollback green; see E10.md §8) |
-| 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | done | 93d090e | Owner review/merge of https://github.com/JoseFerrao20/hookrelay/pull/29 (CI green: build, smoke + drill + API keys check, observability-config, image-scan) |
+| 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | done | 3d7c2cf | Merged at the owner's request on green CI (build, smoke + drill + API keys check, observability-config, image-scan). Next: owner decides on release 0.4.0 / next deliverable |
 
 ## Resume protocol
 
