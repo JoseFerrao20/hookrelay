@@ -42,6 +42,11 @@ behaviour is the same as 0.3.0.
   stop working, configuration keys keep working. Upgrading again brings the
   database keys back.
 
+### Security
+
+- Upgraded to Spring Boot 4.2.1 (Tomcat 11.0.30) to fix CVE-2026-118028
+  (CRITICAL, Tomcat RewriteValve). hookrelay does not use the RewriteValve.
+
 ## [0.3.0] - 2026-12-16
 
 Encryption key rotation. No API changes for existing endpoints, no schema

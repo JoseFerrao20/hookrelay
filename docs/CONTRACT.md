@@ -28,7 +28,7 @@ schema. That is E1.
 | Item | Version | Notes |
 |------|---------|-------|
 | Java | **21** (Temurin) | Gradle toolchain `JavaLanguageVersion.of(21)` |
-| Spring Boot | **4.2.0** | Since E8 (was 3.5.16); see ADR-009 |
+| Spring Boot | **4.2.1** | Since E8 (was 3.5.16); see ADR-009. 4.2.1 since 0.4.0 (Tomcat CVE fix) |
 | Spring dependency management plugin | **1.1.7** | `io.spring.dependency-management` |
 | Gradle | **8.14.9** via wrapper | Kotlin DSL (`*.gradle.kts`). Always use `./gradlew`, never a system Gradle |
 | Spotless Gradle plugin | **8.12.0** | `com.diffplug.spotless` |

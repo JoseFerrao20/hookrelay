@@ -138,7 +138,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | done | f50c4c3 | - (docs written from the contract; check names against app code in integration) |
 | 3. Integration (feature/e10) | coordinator | feature/e10 | done | 5ce8de1 | - (fixed api-keys-check step 7 actor; build 293 tests, smoke, check x2, drill, 0.3.0 rollback green; see E10.md §8) |
 | 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | done | 3d7c2cf | Merged at the owner's request on green CI (build, smoke + drill + API keys check, observability-config, image-scan). Next: owner decides on release 0.4.0 / next deliverable |
-| 5. Release v0.4.0 (version bump, CHANGELOG) | coordinator + owner | main | doing | 982d042 | Blocked: CI image-scan on main fails on new CVE-2026-118028 (CRITICAL, tomcat-embed-core 11.0.27, fixed 11.0.29). Dependabot PR #32 (Boot 4.2.1, Tomcat 11.0.30) is green incl. image-scan: owner decides whether to merge it, then green main CI, then tag v0.4.0 |
+| 5. Release v0.4.0 (version bump, CHANGELOG) | coordinator + owner | main | doing | ce2aba5 | Dependabot PR #32 (Boot 4.2.1, Tomcat 11.0.30) merged at the owner's request to fix CVE-2026-118028; wait for green CI on main (image-scan), then owner creates tag v0.4.0 + release in the GitHub UI |
 
 ## Resume protocol
 
