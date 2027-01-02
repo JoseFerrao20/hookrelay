@@ -138,7 +138,7 @@ Dependabot: #15, #12, #13, #17 and #3 (majors conflicting with the contract) clo
 | 2c. CI step, ADR-011, runbook, README, deployment guide, CHANGELOG | ci-docs | e10/ci-docs | done | f50c4c3 | - (docs written from the contract; check names against app code in integration) |
 | 3. Integration (feature/e10) | coordinator | feature/e10 | done | 5ce8de1 | - (fixed api-keys-check step 7 actor; build 293 tests, smoke, check x2, drill, 0.3.0 rollback green; see E10.md §8) |
 | 4. PR "E10 — API keys in the database" | coordinator | feature/e10 | done | 3d7c2cf | Merged at the owner's request on green CI (build, smoke + drill + API keys check, observability-config, image-scan). Next: owner decides on release 0.4.0 / next deliverable |
-| 5. Release v0.4.0 (version bump, CHANGELOG) | coordinator + owner | main | doing | e1b846b | CI on main green (build, smoke + drill + API keys check, observability-config, image-scan) on Boot 4.2.1. Owner: create tag v0.4.0 on main + release in the GitHub UI; then validate release.yml and GHCR :0.4.0 |
+| 5. Release v0.4.0 (version bump, CHANGELOG) | coordinator + owner | main | done | e300acf | Released: tag v0.4.0 on e300acf (owner, GitHub UI); release.yml run 53315617746 green; ghcr.io/joseferrao20/hookrelay:0.4.0 = :latest (sha256:f2ddf8fe…), notes from CHANGELOG. Next: owner picks the next deliverable |
 
 ## Resume protocol
 
